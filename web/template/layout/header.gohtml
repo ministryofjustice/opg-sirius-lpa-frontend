@@ -1,5 +1,5 @@
 {{ define "header" }}
-  <div class="app-!-embedded-hide">
+  <div class="app-!-embedded-hide" id="header-oob" hx-swap-oob="outerHTML">
     <header role="banner" class="moj-header">
       <div class="moj-header__container govuk-!-margin-left-2 govuk-!-margin-right-2 govuk-width-container app-align-service-name-center{{ block "container-classes" . }}{{ end }}">
         <div class="moj-header__logo">

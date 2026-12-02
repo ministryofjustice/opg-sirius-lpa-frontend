@@ -12,32 +12,35 @@
 
 {{ define "main" }}
     <h1 class="govuk-visually-hidden">Compare documents</h1>
-    <div id="document-panel" class="govuk-grid-row">
-        {{ template "CompareContent" . }}
+    <div class="document-main-wrapper">
+        <div id="document-panel">
+            {{ template "CompareContent" . }}
+        </div>
     </div>
 {{ end }}
 
 {{ define "partial-content" }}
     {{ template "header" . }}
     {{ template "siriusHeader" . }}
-    <div id="document-panel" class="govuk-grid-row">
-        {{ template "CompareContent" . }}
-    </div>
+    {{ template "actionPanelWrapper" . }}
+    {{ template "CompareContent" . }}
 {{ end }}
 
 {{ define "CompareContent" }}
-    <div class="govuk-grid-column-one-half app-document-compare__separator">
-        {{ if eq .Pane1 "doc" }}
-            {{ template "viewingDocument" .View1 }}
-        {{ else }}
-            <div class="document-list-scrollable">{{ template "documentList" .DocListPane1Data }}</div>
-        {{ end }}
-    </div>
-    <div class="govuk-grid-column-one-half">
-        {{ if eq .Pane2 "doc" }}
-            {{ template "viewingDocument" .View2 }}
-        {{ else }}
-            <div class="document-list-scrollable">{{ template "documentList" .DocListPane2Data }}</div>
-        {{ end }}
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-one-half app-document-compare__separator">
+            {{ if eq .Pane1 "doc" }}
+                {{ template "viewingDocument" .View1 }}
+            {{ else }}
+                <div class="document-list-scrollable">{{ template "documentList" .DocListPane1Data }}</div>
+            {{ end }}
+        </div>
+        <div class="govuk-grid-column-one-half">
+            {{ if eq .Pane2 "doc" }}
+                {{ template "viewingDocument" .View2 }}
+            {{ else }}
+                <div class="document-list-scrollable">{{ template "documentList" .DocListPane2Data }}</div>
+            {{ end }}
+        </div>
     </div>
 {{ end }}

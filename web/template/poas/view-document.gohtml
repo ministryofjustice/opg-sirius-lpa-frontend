@@ -11,8 +11,9 @@
 {{ end }}
 
 {{ define "main" }}
-    <div class="govuk-grid-row">
-        <div class="govuk-grid-column-full" id="document-panel">
+    <h1 class="govuk-visually-hidden">View document</h1>
+    <div class="document-main-wrapper">
+        <div id="document-panel">
             {{ template "documentViewer" . }}
         </div>
     </div>
