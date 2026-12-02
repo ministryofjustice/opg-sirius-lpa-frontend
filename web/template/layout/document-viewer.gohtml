@@ -56,11 +56,13 @@
             </a>
         {{ end }}
 
-        <div class="pdf-viewer-container"
-             title="Document viewer"
-             data-pdf-viewer
-             data-pdf-url="{{ sirius (printf "/lpa-api/v1/documents/%s/file" .Document.UUID) }}"
-             {{ if .Pane }}data-pdf-pane="{{ .Pane }}"{{ end }}>
+        <div class="pdf-outer-wrapper">
+            <div class="pdf-viewer-container"
+                 title="Document viewer"
+                 data-pdf-viewer
+                 data-pdf-url="{{ sirius (printf "/lpa-api/v1/documents/%s/file" .Document.UUID) }}"
+                 {{ if .Pane }}data-pdf-pane="{{ .Pane }}"{{ end }}>
+            </div>
         </div>
     </div>
 {{ end }}
