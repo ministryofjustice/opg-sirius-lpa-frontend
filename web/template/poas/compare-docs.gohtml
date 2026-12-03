@@ -6,8 +6,8 @@
     {{ template "siriusHeader" . }}
 {{ end }}
 
-{{ define "action-panel-wrapper" }}
-    {{ template "actionPanelWrapper" . }}
+{{ define "action-panel-wrapper-block" }}
+    {{ template "action-panel-wrapper" . }}
 {{ end }}
 
 {{ define "main" }}
@@ -22,7 +22,7 @@
 {{ define "partial-content" }}
     {{ template "header" . }}
     {{ template "siriusHeader" . }}
-    {{ template "actionPanelWrapper" . }}
+    {{ template "action-panel-oob" . }}
     {{ template "CompareContent" . }}
 {{ end }}
 
