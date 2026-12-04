@@ -35,7 +35,7 @@
                                    {{ if $.InActionPanel }}
                                    href=""
                                    hx-get="{{ prefix (printf "/update-fee-reduction?id=%d" .ID) }}"
-                                   hx-target=".action-panel__content"
+                                   hx-target="closest [data-action-panel-form]"
                                    hx-swap="innerHTML"
                                    {{ else }}
                                    href="{{ prefix (printf "/update-fee-reduction?id=%d" .ID) }}"
@@ -51,7 +51,7 @@
                                    {{ if $.InActionPanel }}
                                    href=""
                                    hx-get="{{ prefix (printf "/delete-fee-reduction?id=%d" .ID) }}"
-                                   hx-target=".action-panel__content"
+                                   hx-target="closest [data-action-panel-form]"
                                    hx-swap="innerHTML"
                                    {{ else }}
                                    href="{{ prefix (printf "/delete-fee-reduction?id=%d" .ID) }}"
