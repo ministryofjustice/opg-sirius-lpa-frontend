@@ -1,5 +1,5 @@
 const STORAGE_KEY = "actionPanelTab";
-const WIDE_PATHS = ["create-document", "edit-document"];
+const WIDE_PATHS = ["create-document", "update-document"];
 
 let bound = false;
 

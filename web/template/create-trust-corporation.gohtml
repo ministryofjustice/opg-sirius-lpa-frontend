@@ -7,7 +7,7 @@
     <a class="govuk-back-link"
        href=""
        hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#scroll-to-attorneys-corporation" .DonorId .CaseId .FlowQuery) }}"
-       hx-target=".action-panel__content"
+       hx-target="closest [data-action-panel-form]"
        hx-swap="innerHTML show:#scroll-to-attorneys-corporation:top">Back</a>
 
     <h1 class="govuk-heading-m">{{ .Title }}</h1>
@@ -18,13 +18,13 @@
           <a class="govuk-link govuk-link--no-visited-state"
              href=""
              hx-get="{{ prefix (printf "/create-replacement-attorney?id=%d&caseId=%d%s" .DonorId .CaseId .FlowQuery) }}"
-             hx-target=".action-panel__content"
+             hx-target="closest [data-action-panel-form]"
              hx-swap="innerHTML scroll:.action-panel__content:top">Add a person as a replacement attorney</a>
         {{ else }}
           <a class="govuk-link govuk-link--no-visited-state"
              href=""
              hx-get="{{ prefix (printf "/create-attorney?id=%d&caseId=%d&caseType=lpa%s" .DonorId .CaseId .FlowQuery) }}"
-             hx-target=".action-panel__content"
+             hx-target="closest [data-action-panel-form]"
              hx-swap="innerHTML scroll:.action-panel__content:top">Add a person as an attorney</a>
         {{ end }}
       </div>
@@ -32,7 +32,7 @@
 
     <form class="form app-form--compact" method="POST"
           hx-post="{{ prefix .HtmxPost }}"
-          hx-target=".action-panel__content" hx-swap="innerHTML"
+          hx-target="closest [data-action-panel-form]" hx-swap="innerHTML"
     >
       {{ template "form-content" . }}
 
@@ -48,7 +48,7 @@
         <a class="govuk-link govuk-link--no-visited-state"
            href=""
            hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#scroll-to-attorneys-corporation" .DonorId .CaseId .FlowQuery) }}"
-           hx-target=".action-panel__content"
+           hx-target="closest [data-action-panel-form]"
            hx-swap="innerHTML show:#scroll-to-attorneys-corporation:top">Cancel</a>
       </div>
     </form>
