@@ -9,7 +9,7 @@
         {{ if .HtmxRedirect }}
             <span class="govuk-!-display-none"
                   hx-get="{{ prefix .HtmxRedirect }}"
-                  hx-target=".action-panel__content"
+                  hx-target="closest [data-action-panel-form]"
                   hx-swap="innerHTML"
                   hx-trigger="load"
             ></span>
@@ -20,7 +20,7 @@
         <form class="form"
               method="POST"
               hx-post="{{ prefix (printf "/update-payment?id=%d" .PaymentID) }}"
-              hx-target=".action-panel__content"
+              hx-target="closest [data-action-panel-form]"
               hx-swap="innerHTML">
             <input type="hidden" name="xsrfToken" value="{{ .XSRFToken }}"/>
             <input type="hidden" name="id" value="{{ .PaymentID }}"/>
@@ -32,7 +32,7 @@
                 <a class="govuk-link govuk-link--no-visited-state"
                    href=""
                    hx-get="{{ prefix .ReturnUrl }}"
-                   hx-target=".action-panel__content"
+                   hx-target="closest [data-action-panel-form]"
                    hx-swap="innerHTML">Cancel</a>
             </div>
         </form>

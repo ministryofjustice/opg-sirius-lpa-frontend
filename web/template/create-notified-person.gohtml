@@ -6,7 +6,7 @@
         {{ if .HtmxRedirect }}
             <span class="govuk-!-display-none"
                   hx-get="{{ prefix .HtmxRedirect }}"
-                  hx-target=".action-panel__content"
+                  hx-target="closest [data-action-panel-form]"
                   hx-trigger="load"
                   hx-swap="{{ .HtmxSwap }}"
             ></span>
@@ -17,32 +17,32 @@
         <a class="govuk-back-link"
            href=""
            hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}"
-           hx-target=".action-panel__content"
+           hx-target="closest [data-action-panel-form]"
            hx-swap="innerHTML show:#accordion-create-lpa-heading-2:top">Back</a>
 
         <h1 class="govuk-heading-m">{{ .Title }}</h1>
 
         <form class="form app-form--compact" method="POST"
               hx-post={{ if .IsEditing }}"{{ prefix (printf "/update-notified-person?id=%d&caseId=%d&notifiedPersonId=%d%s" .DonorId .CaseId .NotifiedPerson.ID .FlowQuery) }}"{{ else }}"{{ prefix (printf "/create-notified-person?id=%d&caseId=%d%s" .DonorId .CaseId .FlowQuery) }}"{{ end }}
-        hx-target=".action-panel__content"
-        hx-swap="innerHTML">
+              hx-target="closest [data-action-panel-form]"
+              hx-swap="innerHTML">
 
-        {{ template "form-content" . }}
+            {{ template "form-content" . }}
 
-        <div class="govuk-button-group govuk-!-padding-top-2">
-            <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
-            {{if and (not .IsEditing) (.AllowNewNotifiedPerson)  }}
-                <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another-notified-person" value="Save and add another notified person" data-disable-after-click="true" />
-            {{ end }}
-            {{ if and (.IsEditing) (ne .NextNotifiedPersonId 0) }}
-                <input class="govuk-button" data-module="govuk-button" type="submit" name="next-notified-person" value="Save and edit next notified person" />
-            {{ end }}
-            <a class="govuk-link govuk-link--no-visited-state"
-               href=""
-               hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}"
-               hx-target=".action-panel__content"
-               hx-swap="innerHTML show:#accordion-create-lpa-heading-2:top">Cancel</a>
-        </div>
+            <div class="govuk-button-group govuk-!-padding-top-2">
+                <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
+                {{if and (not .IsEditing) (.AllowNewNotifiedPerson)  }}
+                    <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another-notified-person" value="Save and add another notified person" data-disable-after-click="true" />
+                {{ end }}
+                {{ if and (.IsEditing) (ne .NextNotifiedPersonId 0) }}
+                    <input class="govuk-button" data-module="govuk-button" type="submit" name="next-notified-person" value="Save and edit next notified person" />
+                {{ end }}
+                <a class="govuk-link govuk-link--no-visited-state"
+                   href=""
+                   hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}"
+                   hx-target="closest [data-action-panel-form]"
+                   hx-swap="innerHTML show:#accordion-create-lpa-heading-2:top">Cancel</a>
+            </div>
         </form>
     </div>
 {{ end }}

@@ -24,18 +24,17 @@
         {{ if not (eq .DefaultDocumentUUID "") }}
             <a class="govuk-button moj-button-menu__item"
                hx-get="{{ prefix (printf "/edit-document?id=%d&case=%s" .CaseID (ToLower .CaseType)) }}"
-               hx-target=".action-panel__content"
+               hx-target="closest [data-action-panel-form]"
                hx-swap="innerHTML"
                data-cy="go-to-drafts-btn"
             >Go to drafts</a>
         {{ end }}
 
-        <a class="govuk-button govuk-button--secondary moj-button-menu__item"
-           href=""
-           hx-get="{{ prefix (printf "/action-panel?donorId=%d&entity=%s&uid[]=%s" .DonorID (ToLower .CaseType) .CaseUUID) }}"
-           hx-target=".action-panel__content"
-           data-cy="exit-btn"
-        >Exit</a>
+        <button class="govuk-button govuk-button--secondary moj-button-menu__item"
+                type="button"
+                data-cy="exit-btn"
+                data-action-panel-back
+        >Exit</button>
     </div>
 {{ end }}
 

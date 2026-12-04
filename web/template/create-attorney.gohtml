@@ -4,7 +4,7 @@
   {{ if .HtmxRedirect }}
     <span class="govuk-!-display-none"
           hx-get="{{ prefix .HtmxRedirect }}"
-          hx-target=".action-panel__content"
+          hx-target="closest [data-action-panel-form]"
           hx-swap="{{ .HtmxSwap }}"
           hx-trigger="load"
     ></span>
@@ -17,13 +17,13 @@
         <a class="govuk-back-link"
            href=""
            hx-get="{{ prefix (printf "/update-epa?id=%d&caseId=%d#accordion-create-epa-heading-3" .DonorId .CaseId) }}"
-           hx-target=".action-panel__content"
+           hx-target="closest [data-action-panel-form]"
            hx-swap="innerHTML show:#accordion-create-epa-heading-3:top">Back</a>
       {{ else }}
         <a class="govuk-back-link"
            href=""
            hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#scroll-to-attorneys" .DonorId .CaseId .FlowQuery) }}"
-           hx-target=".action-panel__content"
+           hx-target="closest [data-action-panel-form]"
            hx-swap="innerHTML show:#scroll-to-attorneys:top">Back</a>
       {{ end }}
 
@@ -33,7 +33,7 @@
           <a class="govuk-link govuk-link--no-visited-state"
              href=""
              hx-get="{{ prefix (printf "/create-trust-corporation?id=%d&caseId=%d%s" .DonorId .CaseId .FlowQuery) }}"
-             hx-target=".action-panel__content"
+             hx-target="closest [data-action-panel-form]"
              hx-swap="innerHTML scroll:.action-panel__content:top">Add a trust corporation as an attorney</a>
         </div>
       {{ end }}
@@ -41,8 +41,8 @@
       <form class="form app-form--compact"
             method="POST"
             hx-post={{ if .IsEditing }}"{{ prefix (printf "/update-attorney?id=%d&caseId=%d&caseType=%s&attorneyId=%d%s" .DonorId .CaseId .CaseType .Attorney.ID .FlowQuery) }}"{{ else }}"{{ prefix (printf "/create-attorney?id=%d&caseId=%d&caseType=%s%s" .DonorId .CaseId .CaseType .FlowQuery) }}"{{ end }}
-      hx-target=".action-panel__content"
-      hx-swap="innerHTML">
+            hx-target="closest [data-action-panel-form]"
+            hx-swap="innerHTML">
 
       {{ template "form-content" . }}
 
@@ -59,13 +59,13 @@
           <a class="govuk-link govuk-link--no-visited-state"
              href=""
              hx-get="{{ prefix (printf "/update-epa?id=%d&caseId=%d#accordion-create-epa-heading-3" .DonorId .CaseId) }}"
-             hx-target=".action-panel__content"
+             hx-target="closest [data-action-panel-form]"
              hx-swap="innerHTML show:#accordion-create-epa-heading-3:top">Cancel</a>
         {{ else }}
           <a class="govuk-link govuk-link--no-visited-state"
              href=""
              hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#scroll-to-attorneys" .DonorId .CaseId .FlowQuery) }}"
-             hx-target=".action-panel__content"
+             hx-target="closest [data-action-panel-form]"
              hx-swap="innerHTML show:#scroll-to-attorneys:top">Cancel</a>
         {{ end }}
       </div>
