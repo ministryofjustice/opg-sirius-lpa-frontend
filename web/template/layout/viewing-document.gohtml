@@ -25,10 +25,12 @@
            aria-label="Close list">Close</a>
     {{end}}
 
-    <div class="pdf-viewer-container"
-         title="Document viewer"
-         data-pdf-viewer
-         data-pdf-pane="{{ .Pane }}"
-         data-pdf-url="{{ sirius (printf "/lpa-api/v1/documents/%s/file" .Document.UUID) }}">
+    <div class="pdf-outer-wrapper">
+        <div class="pdf-viewer-container"
+             title="Document viewer"
+             data-pdf-viewer
+             data-pdf-pane="{{ .Pane }}"
+             data-pdf-url="{{ sirius (printf "/lpa-api/v1/documents/%s/file" .Document.UUID) }}">
+        </div>
     </div>
 {{ end }}
