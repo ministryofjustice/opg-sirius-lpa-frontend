@@ -10,7 +10,7 @@
       {{ template "success-banner" "You have successfully created an event." }}
     {{ end }}
 
-    <h1 class="govuk-heading-m">Create Event</h1>
+    <h1 class="govuk-heading-m">New Event</h1>
 
     <form class="form" enctype="multipart/form-data" method="POST"
           hx-post="{{ prefix (printf "/create-event?id=%d&entity=%s%s" .DonorId .EntityType .CaseUids) }}"
@@ -43,7 +43,7 @@
         {{ template "success-banner" "You have successfully created an event." }}
       {{ end }}
 
-      <h1 class="govuk-heading-l app-!-embedded-hide">Create Event</h1>
+      <h1 class="govuk-heading-l app-!-embedded-hide">New Event</h1>
 
       <form class="form" enctype="multipart/form-data" method="POST">
         <input type="hidden" name="xsrfToken" value="{{ .XSRFToken }}"/>
