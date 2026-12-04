@@ -35,12 +35,7 @@
 	{{ else }}
 		<div class="govuk-body">
 			{{ if .IsPartial }}
-				<a  class="govuk-back-link govuk-!-margin-top-0 govuk-!-margin-bottom-0"
-				    href=""
-				    hx-get="{{ prefix (printf "/action-panel?donorId=%d&entity=%s&uid[]=%s" .DonorId (ToLower .Case.CaseType) .Case.UID) }}"
-				    hx-target=".action-panel__content">
-				  Back
-				</a>
+				<button class="govuk-back-link app-link-back-button" type="button" data-action-panel-back>Back</button>
 			{{ else }}
 				<a  href="#"
 				    data-app-iframe-cancel
@@ -60,7 +55,7 @@
 			<a  class="govuk-back-link govuk-!-margin-top-0 govuk-!-margin-bottom-0"
 			    href=""
 			    hx-get="{{ prefix .Back }}"
-			    hx-target=".action-panel__content">
+					hx-target="closest [data-action-panel-form]">
 			  Back
 			</a>
 		{{ else }}
@@ -76,12 +71,7 @@
 {{ define "action-panel-cancel-link" }}
 	<div class="govuk-body">
 		{{ if .IsPartial }}
-			<a  class="govuk-link govuk-link--no-visited-state"
-			    href=""
-			    hx-get="{{ prefix (printf "/action-panel?donorId=%d&entity=%s&uid[]=%s" .DonorId (ToLower .Case.CaseType) .Case.UID) }}"
-			    hx-target=".action-panel__content">
-			  Cancel
-			</a>
+			<button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
 		{{ else }}
 			<a  data-app-iframe-cancel
 			    class="govuk-link govuk-link--no-visited-state"
@@ -98,7 +88,7 @@
 	      method="POST"
 	      {{ if .IsPartial }}
 	      hx-post="{{ prefix (printf "/create-document?id=%d&case=%s" .Case.ID .Case.CaseType) }}"
-	      hx-target=".action-panel__content"
+				hx-target="closest [data-action-panel-form]"
 	      hx-swap="innerHTML"
 	      {{ end }}
 	>
@@ -162,7 +152,7 @@
 						<a  class="govuk-link govuk-link--no-visited-state"
 						    href=""
 						    hx-get="{{ prefix .Back }}"
-						    hx-target=".action-panel__content">
+								hx-target="closest [data-action-panel-form]">
 						  Cancel
 						</a>
 					{{ else }}
@@ -185,7 +175,7 @@
 	          method="GET"
 	          {{ if .IsPartial }}
 	          hx-get="{{ prefix (printf "/create-document?id=%d&case=%s" .Case.ID .Case.CaseType) }}"
-	          hx-target=".action-panel__content"
+						hx-target="closest [data-action-panel-form]"
 	          hx-swap="innerHTML"
 	          {{ end }}
 	    >
@@ -205,7 +195,7 @@
         method="POST"
         {{ if .IsPartial }}
         hx-post="{{ prefix (printf "/create-document?id=%d&case=%s" .Case.ID .Case.CaseType) }}"
-        hx-target=".action-panel__content"
+				hx-target="closest [data-action-panel-form]"
         hx-swap="innerHTML"
         {{ end }}
     >
@@ -246,12 +236,7 @@
 				Create draft document
 			</button>
 			<div class="govuk-body">
-				<a  class="govuk-link govuk-link--no-visited-state"
-				    href=""
-				    hx-get="{{ prefix (printf "/action-panel?donorId=%d&entity=%s&uid[]=%s" .DonorId (ToLower .Case.CaseType) .Case.UID) }}"
-				    hx-target=".action-panel__content">
-				  Cancel
-				</a>
+				<button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
 			</div>
 		{{ else }}
 			<div class="govuk-button-group govuk-!-padding-top-5">
@@ -276,7 +261,7 @@
 	      method="GET"
 	      {{ if .IsPartial }}
 	      hx-get="{{ prefix (printf "/create-document?id=%d&case=%s" .Case.ID .Case.CaseType) }}"
-	      hx-target=".action-panel__content"
+				hx-target="closest [data-action-panel-form]"
 	      hx-swap="innerHTML"
 	      {{ end }}
 	>
@@ -368,7 +353,7 @@
 	      method="GET"
 	      {{ if .IsPartial }}
 	      hx-get="{{ prefix (printf "/create-document?id=%d&case=%s" .Case.ID .Case.CaseType) }}"
-	      hx-target=".action-panel__content"
+				hx-target="closest [data-action-panel-form]"
 	      hx-swap="innerHTML"
 	      {{ end }}
 	>
