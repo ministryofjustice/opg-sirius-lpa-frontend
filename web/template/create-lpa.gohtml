@@ -15,7 +15,7 @@
       <form class="form"
             method="POST"
             hx-post="{{ if .IsUpdate }}{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s" .DonorId .CaseId .FlowQuery) }}{{ else }}{{ prefix (printf "/create-lpa?id=%d%s" .DonorId .FlowQuery) }}{{ end }}"
-            hx-target=".action-panel__content"
+            hx-target="closest [data-action-panel-form]"
             hx-swap="innerHTML scroll:.action-panel__content:top"
       >
         {{ template "form-content" . }}
@@ -25,11 +25,7 @@
                   name="saveAndExit" value="saveAndExit"
                   data-disable-after-click="true">Save and exit
           </button>
-          <a class="govuk-link govuk-link--no-visited-state"
-            href=""
-            hx-get="{{ if .IsUpdate }}{{ prefix (printf "/action-panel?donorId=%d&uid[]=%s" .DonorId .Lpa.UID) }}{{ else }}{{ prefix (printf "/action-panel?donorId=%d" .DonorId) }}{{ end }}"
-            hx-target=".action-panel__content"
-            hx-swap="innerHTML scroll:.action-panel__content:top">Cancel</a>
+          <button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
         </div>
       </form>
     {{ end }}

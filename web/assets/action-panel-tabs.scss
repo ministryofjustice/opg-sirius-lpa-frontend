@@ -111,4 +111,5 @@ $action-panel-header-height: 2rem;
 
 .action-panel__form-container {
   height: calc(100% - $action-panel-header-height);
+  overflow-y: auto;
 }

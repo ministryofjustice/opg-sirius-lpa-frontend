@@ -6,7 +6,7 @@
       <a class="govuk-back-link"
          href=""
          hx-get="{{ prefix (printf "/mi-reporting?reportType=%s&donorId=%d%s" .ReportType .DonorId .CaseUids) }}"
-         hx-target=".action-panel__content"
+         hx-target="closest [data-action-panel-form]"
          hx-swap="innerHTML">
         Back
       </a>
@@ -24,19 +24,13 @@
 
       <div class="govuk-button-group">
         <a class="govuk-button" data-module="app-loading-button" data-loading-button-message="#download-warning-message" href="{{ sirius .Download }}">Download</a>
-        <a class="govuk-link govuk-link--no-visited-state"
-           href=""
-           hx-get="{{ prefix (printf "/action-panel?donorId=%d%s" .DonorId .CaseUids) }}"
-           hx-target=".action-panel__content"
-           hx-swap="innerHTML">
-          Cancel
-        </a>
+        <button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
       </div>
     {{ else if .ReportType }}
       <a class="govuk-back-link"
          href=""
          hx-get="{{ prefix (printf "/mi-reporting?donorId=%d%s" .DonorId .CaseUids) }}"
-         hx-target=".action-panel__content"
+         hx-target="closest [data-action-panel-form]"
          hx-swap="innerHTML">
         Back
       </a>
@@ -47,19 +41,13 @@
       <form class="form"
             method="POST"
             hx-post="{{ prefix (printf "/mi-reporting?donorId=%d%s" .DonorId .CaseUids) }}"
-            hx-target=".action-panel__content"
+            hx-target="closest [data-action-panel-form]"
             hx-swap="innerHTML"
       >
         {{ template "form-content" . }}
         <div class="govuk-button-group">
           <button class="govuk-button" data-module="govuk-button" type="submit">Generate</button>
-          <a class="govuk-link govuk-link--no-visited-state"
-             href=""
-             hx-get="{{ prefix (printf "/action-panel?donorId=%d%s" .DonorId .CaseUids) }}"
-             hx-target=".action-panel__content"
-             hx-swap="innerHTML">
-            Cancel
-          </a>
+          <button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
         </div>
       </form>
     {{ else }}
@@ -68,20 +56,14 @@
       <form class="form"
             method="GET"
             hx-get="{{ prefix (printf "/mi-reporting?donorId=%d%s" .DonorId .CaseUids) }}"
-            hx-target=".action-panel__content"
+            hx-target="closest [data-action-panel-form]"
             hx-swap="innerHTML"
       >
         {{ template "select" (select "reportType" "Report type" nil nil (options .ReportTypes)) }}
 
         <div class="govuk-button-group">
           <button class="govuk-button" data-module="govuk-button" type="submit">Select</button>
-          <a class="govuk-link govuk-link--no-visited-state"
-             href=""
-             hx-get="{{ prefix (printf "/action-panel?donorId=%d%s" .DonorId .CaseUids) }}"
-             hx-target=".action-panel__content"
-             hx-swap="innerHTML">
-            Cancel
-          </a>
+          <button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
         </div>
       </form>
     {{ end }}
