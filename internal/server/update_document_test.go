@@ -917,7 +917,7 @@ func TestPostPublishDocumentWithBlankSections(t *testing.T) {
 }
 
 func TestPostDocumentWithBlankSectionsWhenNoSectionsSelected(t *testing.T) {
-	for _, postType := range []string{"publish", "preview"} {
+	for _, postType := range []string{"publishAndSend", "publish", "preview"} {
 		t.Run(postType, func(t *testing.T) {
 			caseItem := sirius.Case{Donor: &sirius.Person{ID: 1}, CaseType: "lpa", UID: "700700", SubType: "pfa"}
 
@@ -925,12 +925,14 @@ func TestPostDocumentWithBlankSectionsWhenNoSectionsSelected(t *testing.T) {
 				ID:      1,
 				UUID:    "dfef6714-b4fe-44c2-b26e-90dfe3663e95",
 				Type:    sirius.TypeDraft,
-				Content: "Test content",
+				Content: "First draft content",
 			}
 
 			documents := []sirius.Document{
 				document,
 			}
+			expectedDocument := document
+			expectedDocument.Content = "Edited test content"
 
 			client := &mockUpdateDocumentClient{}
 			client.
@@ -955,7 +957,7 @@ func TestPostDocumentWithBlankSectionsWhenNoSectionsSelected(t *testing.T) {
 					Case:                caseItem,
 					DonorId:             1,
 					Documents:           documents,
-					Document:            document,
+					Document:            expectedDocument,
 					HasBlankSections:    "true",
 					Section11:           Section11,
 					Section10And11:      Section10And11,
@@ -975,7 +977,7 @@ func TestPostDocumentWithBlankSectionsWhenNoSectionsSelected(t *testing.T) {
 				"id":                 {"544"},
 				"case":               {"lpa"},
 				"documentControls":   {postType},
-				"documentTextEditor": {"Test content"},
+				"documentTextEditor": {"Edited test content"},
 				"documentUUID":       {"dfef6714-b4fe-44c2-b26e-90dfe3663e95"},
 				"hasBlankSections":   {"true"},
 			}
