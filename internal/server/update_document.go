@@ -412,14 +412,24 @@ func UpdateDocument(client UpdateDocumentClient, tmpl template.Template) Handler
 				if documentControls == "delete" || documentControls == "publish" || documentControls == "publishAndSend" || documentControls == "preview" {
 					if len(data.Documents) > 0 {
 						defaultDocumentUUID := data.Documents[0].UUID
+						documentUUIDToDisplay := defaultDocumentUUID
+						// if there is an error, display the document from the form submission that instead of the default one
+						if data.Error.Any() {
+							documentUUIDToDisplay = documentUUID
+						}
+
 						if data.CreatedDocument.NotifyStatus == "page-limit-exceeded" {
 							if documentControls == "publishAndSend" {
 								return RedirectError(fmt.Sprintf("/notify-error/%d/%s/%s/%d/%s?defaultDocumentUUID=%s", data.DonorId, data.CreatedDocument.UUID, data.Case.CaseType, data.Case.ID, data.Case.UID, defaultDocumentUUID))
 							}
 						}
-						documentToDisplay, err := client.DocumentByUUID(ctx, defaultDocumentUUID)
+						documentToDisplay, err := client.DocumentByUUID(ctx, documentUUIDToDisplay)
 						if err != nil {
 							return err
+						}
+						if data.Error.Any() {
+							// if there was an error, replace the content of the document with the potentially user edited content from the form submission
+							documentToDisplay.Content = content
 						}
 						data.Document = documentToDisplay
 					} else {
