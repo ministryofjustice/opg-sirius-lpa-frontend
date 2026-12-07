@@ -31,7 +31,7 @@
             {{ template "form-content" . }}
 
             <div class="govuk-button-group govuk-!-padding-top-2">
-                <button class="govuk-button" data-module="govuk-button" type="submit">Save</button>
+                <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
                 <a class="govuk-link govuk-link--no-visited-state"
                    href=""
                    hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-3" .DonorId .CaseId .FlowQuery) }}"
@@ -58,7 +58,7 @@
                 {{ template "form-content" . }}
 
                 <div class="govuk-button-group govuk-!-padding-top-2">
-                    <button class="govuk-button" data-module="govuk-button" type="submit">Save</button>
+                    <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
                     <a class="govuk-link govuk-link--no-visited-state" href="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-3" .DonorId .CaseId .FlowQuery) }}">Cancel</a>
                 </div>
             </form>
