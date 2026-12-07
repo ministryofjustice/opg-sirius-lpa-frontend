@@ -16,7 +16,7 @@
 
         <a class="govuk-back-link"
            href=""
-           hx-get="{{ prefix .PostURL }}"
+           hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-3" .DonorId .CaseId .FlowQuery) }}"
            hx-target="closest [data-action-panel-form]"
            hx-swap="innerHTML show:#accordion-create-lpa-heading-3:top">Back</a>
 
