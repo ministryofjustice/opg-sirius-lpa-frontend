@@ -174,11 +174,8 @@ const handleBeforeRequest = (event) => {
 
 const handleAfterSwap = (event) => {
   const target = event.detail.target;
-  if (target && target.matches && target.matches("[data-action-panel-form]")) {
-    openForm(
-      target,
-      event.detail.pathInfo && event.detail.pathInfo.requestPath,
-    );
+  if (target?.matches && target.matches("[data-action-panel-form]")) {
+    openForm(target, event.detail.pathInfo?.requestPath);
   }
 
   const back = document.querySelector("[data-action-panel-back-auto]");
