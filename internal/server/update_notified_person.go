@@ -103,7 +103,7 @@ func UpdateNotifiedPerson(client UpdateNotifiedPersonClient, tmpl template.Templ
 			if r.FormValue("next-notified-person") != "" {
 				if data.IsPartial {
 					data.HtmxRedirect = fmt.Sprintf("/update-notified-person?id=%d&caseId=%d&notifiedPersonId=%d%s", donorId, caseId, data.NextNotifiedPersonId, data.FlowQuery)
-					data.HtmxSwap = "innerHTML scroll:.action-panel__content:top"
+					data.HtmxSwap = "innerHTML scroll:top"
 					return tmpl(w, data)
 				}
 				return RedirectError(fmt.Sprintf("/update-notified-person?id=%d&caseId=%d&notifiedPersonId=%d%s", donorId, caseId, data.NextNotifiedPersonId, data.FlowQuery))

@@ -179,7 +179,7 @@ func TestPostUpdateNotifiedPersonTransitions(t *testing.T) {
 			nextNotifiedPerson: "true",
 			htmxRequest:        true,
 			htmxRedirect:       "/update-notified-person?id=1&caseId=2&notifiedPersonId=5",
-			htmxSwap:           "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:           "innerHTML scroll:top",
 		},
 		{
 			name:               "Submit and edit next notified person htmx request with create flow",
@@ -187,7 +187,7 @@ func TestPostUpdateNotifiedPersonTransitions(t *testing.T) {
 			nextNotifiedPerson: "true",
 			htmxRequest:        true,
 			htmxRedirect:       "/update-notified-person?id=1&caseId=2&notifiedPersonId=5&flow=create",
-			htmxSwap:           "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:           "innerHTML scroll:top",
 		},
 	}
 

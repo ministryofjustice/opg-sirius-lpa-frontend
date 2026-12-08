@@ -139,7 +139,7 @@ func TestPostCreateReplacementAttorneyTransitions(t *testing.T) {
 			formKey:      "add-another",
 			redirect:     "/create-replacement-attorney?id=1&caseId=2",
 			htmxRedirect: "/create-replacement-attorney?id=1&caseId=2",
-			htmxSwap:     "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:     "innerHTML scroll:top",
 		},
 	}
 	flowCases := []struct {

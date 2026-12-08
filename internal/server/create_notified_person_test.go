@@ -133,7 +133,7 @@ func TestPostCreateNotifiedPersonTransitions(t *testing.T) {
 			formKey:      "add-another-notified-person",
 			redirect:     "/create-notified-person?id=1&caseId=2",
 			htmxRedirect: "/create-notified-person?id=1&caseId=2",
-			htmxSwap:     "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:     "innerHTML scroll:top",
 		},
 	}
 	flowCases := []struct {
@@ -271,7 +271,7 @@ func TestPostCreateNotifiedPersonAddAnother(t *testing.T) {
 						Title:                  "Add a notified person",
 						AllowNewNotifiedPerson: true,
 						HtmxRedirect:           "/create-notified-person?id=1&caseId=2",
-						HtmxSwap:               "innerHTML scroll:.action-panel__content:top",
+						HtmxSwap:               "innerHTML scroll:top",
 					}).
 					Return(nil)
 			}
