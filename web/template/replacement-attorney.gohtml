@@ -27,7 +27,7 @@
            href=""
            hx-get="{{ prefix (printf "/create-trust-corporation?id=%d&caseId=%d&replacement=true%s" .DonorId .CaseId .FlowQuery) }}"
            hx-target="closest [data-action-panel-form]"
-           hx-swap="innerHTML scroll:.action-panel__content:top">Add a trust corporation as a replacement attorney</a>
+           hx-swap="innerHTML scroll:top">Add a trust corporation as a replacement attorney</a>
       </div>
     {{ end }}
 
