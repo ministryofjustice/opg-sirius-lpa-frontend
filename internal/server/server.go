@@ -10,7 +10,9 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"syscall"
 
+	"github.com/felixge/httpsnoop"
 	"github.com/go-playground/form/v4"
 	"github.com/ministryofjustice/opg-go-common/securityheaders"
 	"github.com/ministryofjustice/opg-go-common/telemetry"
@@ -325,7 +327,43 @@ func xsrfHandler(logger *slog.Logger, tmplError template.Template, siriusURL str
 func errorHandler(tmplError template.Template, prefix, siriusURL string) func(next Handler) http.Handler {
 	return func(next Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			logger := telemetry.LoggerFromContext(r.Context())
+			var writeErr error
+			recordWriteError := func(err error) {
+				if err != nil {
+					writeErr = err
+				}
+			}
+			// Track response write failures without changing the writer's optional interfaces.
+			w = httpsnoop.Wrap(w, httpsnoop.Hooks{
+				Write: func(next httpsnoop.WriteFunc) httpsnoop.WriteFunc {
+					return func(p []byte) (int, error) {
+						n, err := next(p)
+						recordWriteError(err)
+						return n, err
+					}
+				},
+				WriteString: func(next httpsnoop.WriteStringFunc) httpsnoop.WriteStringFunc {
+					return func(s string) (int, error) {
+						n, err := next(s)
+						recordWriteError(err)
+						return n, err
+					}
+				},
+			})
+			// Only treat a broken pipe from this response as a disconnect; upstream errors still need reporting.
+			clientDisconnected := func(err error) bool {
+				if writeErr == nil || !errors.Is(err, writeErr) || !errors.Is(writeErr, syscall.EPIPE) {
+					return false
+				}
+				logger.Info("client disconnected while writing response", "error", writeErr.Error())
+				return true
+			}
+
 			if err := next(w, r); err != nil {
+				if clientDisconnected(err) {
+					return
+				}
 				if errors.Is(err, context.Canceled) {
 					w.WriteHeader(499)
 					return
@@ -355,7 +393,6 @@ func errorHandler(tmplError template.Template, prefix, siriusURL string) func(ne
 
 				code := http.StatusInternalServerError
 				correlationId := ""
-				logger := telemetry.LoggerFromContext(r.Context())
 
 				if statusError, ok := err.(sirius.StatusError); ok {
 					code = statusError.Code
@@ -383,6 +420,9 @@ func errorHandler(tmplError template.Template, prefix, siriusURL string) func(ne
 					err = json.NewEncoder(w).Encode(rfcErr)
 
 					if err != nil {
+						if clientDisconnected(err) {
+							return
+						}
 						logger.Error(err.Error())
 						http.Error(w, "Could not generate error JSON", http.StatusInternalServerError)
 					}
@@ -404,6 +444,9 @@ func errorHandler(tmplError template.Template, prefix, siriusURL string) func(ne
 				})
 
 				if err != nil {
+					if clientDisconnected(err) {
+						return
+					}
 					logger.Error(err.Error())
 					http.Error(w, "Could not generate error template", http.StatusInternalServerError)
 				}

@@ -3,6 +3,7 @@ module github.com/ministryofjustice/opg-sirius-lpa-frontend
 go 1.27.3
 
 require (
+	github.com/felixge/httpsnoop v1.1.0
 	github.com/go-playground/form/v4 v4.5.1
 	github.com/ministryofjustice/opg-go-common v1.166.0
 	github.com/pact-foundation/pact-go/v2 v2.9.1
@@ -39,7 +40,6 @@ require (
 	github.com/derekparker/trie/v3 v3.2.0 // indirect
 	github.com/dnephin/pflag v1.0.7 // indirect
 	github.com/fatih/color v1.18.0 // indirect
-	github.com/felixge/httpsnoop v1.1.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-delve/delve v1.27.2 // indirect
 	github.com/go-delve/liner v1.2.3-0.20231231155935-4726ab1d7f62 // indirect

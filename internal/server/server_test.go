@@ -5,17 +5,20 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/ministryofjustice/opg-go-common/telemetry"
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/sirius"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 )
 
 const formUrlEncoded = "application/x-www-form-urlencoded"
@@ -41,6 +44,51 @@ func (anUnauthorizedError) Error() string {
 
 func (e anUnauthorizedError) IsUnauthorized() bool {
 	return e.is
+}
+
+// Simulate response write failures without relying on network timing.
+type failingResponseWriter struct {
+	recorder *httptest.ResponseRecorder
+	err      error
+	writes   int
+}
+
+func (w *failingResponseWriter) Header() http.Header {
+	return w.recorder.Header()
+}
+
+func (w *failingResponseWriter) WriteHeader(code int) {
+	w.recorder.WriteHeader(code)
+}
+
+func (w *failingResponseWriter) Write([]byte) (int, error) {
+	w.writes++
+	return 0, w.err
+}
+
+type failingStringResponseWriter struct {
+	*failingResponseWriter
+}
+
+func (w *failingStringResponseWriter) WriteString(s string) (int, error) {
+	return w.Write([]byte(s))
+}
+
+func readLogEntries(t *testing.T, buf *bytes.Buffer) []map[string]any {
+	t.Helper()
+
+	var entries []map[string]any
+	decoder := json.NewDecoder(buf)
+	for {
+		var entry map[string]any
+		err := decoder.Decode(&entry)
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		require.NoError(t, err)
+		entries = append(entries, entry)
+	}
+	return entries
 }
 
 func TestNew(t *testing.T) {
@@ -85,8 +133,120 @@ func TestErrorHandlerError(t *testing.T) {
 	assert.Equal("ERROR", data["level"])
 }
 
+func TestErrorHandlerResponseWriteErrors(t *testing.T) {
+	// Only broken pipes from response writes should skip the error page and be logged at INFO.
+	tests := []struct {
+		name         string
+		writeErr     error
+		stringWriter bool
+		disconnected bool
+	}{
+		{name: "broken pipe", writeErr: syscall.EPIPE, disconnected: true},
+		{name: "wrapped broken pipe from string writer", writeErr: fmt.Errorf("write: %w", syscall.EPIPE), stringWriter: true, disconnected: true},
+		{name: "other write error", writeErr: errors.New("write failed")},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			ctx := telemetry.ContextWithLogger(context.Background(), slog.New(slog.NewJSONHandler(&buf, nil)))
+			w := &failingResponseWriter{recorder: httptest.NewRecorder(), err: tt.writeErr}
+			var responseWriter http.ResponseWriter = w
+			if tt.stringWriter {
+				responseWriter = &failingStringResponseWriter{w}
+			}
+
+			errorPageRendered := false
+			errorPage := func(w io.Writer, data interface{}) error {
+				errorPageRendered = true
+				return nil
+			}
+			handler := errorHandler(errorPage, "", "")(func(w http.ResponseWriter, r *http.Request) error {
+				_, err := io.WriteString(w, "response")
+				return fmt.Errorf("render response: %w", err)
+			})
+
+			handler.ServeHTTP(responseWriter, httptest.NewRequestWithContext(ctx, http.MethodPost, "/update-lpa", nil))
+
+			entries := readLogEntries(t, &buf)
+			require.Len(t, entries, 1)
+			assert.Equal(t, 1, w.writes)
+			if tt.disconnected {
+				assert.False(t, errorPageRendered)
+				assert.Equal(t, "INFO", entries[0]["level"])
+				assert.Equal(t, "client disconnected while writing response", entries[0]["msg"])
+				assert.Equal(t, tt.writeErr.Error(), entries[0]["error"])
+			} else {
+				assert.True(t, errorPageRendered)
+				assert.Equal(t, "ERROR", entries[0]["level"])
+				assert.Equal(t, "render response: write failed", entries[0]["msg"])
+			}
+		})
+	}
+}
+
+func TestErrorHandlerUpstreamBrokenPipe(t *testing.T) {
+	// An upstream broken pipe is not evidence that the response connection was closed.
+	var buf bytes.Buffer
+	ctx := telemetry.ContextWithLogger(context.Background(), slog.New(slog.NewJSONHandler(&buf, nil)))
+
+	errorPageRendered := false
+	errorPage := func(w io.Writer, data interface{}) error {
+		errorPageRendered = true
+		return nil
+	}
+	handler := errorHandler(errorPage, "", "")(func(w http.ResponseWriter, r *http.Request) error {
+		return fmt.Errorf("upstream request: %w", syscall.EPIPE)
+	})
+
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, httptest.NewRequestWithContext(ctx, http.MethodPost, "/update-lpa", nil))
+
+	entries := readLogEntries(t, &buf)
+	require.Len(t, entries, 1)
+	assert.Equal(t, "ERROR", entries[0]["level"])
+	assert.Equal(t, "upstream request: broken pipe", entries[0]["msg"])
+	assert.True(t, errorPageRendered)
+	assert.Equal(t, http.StatusInternalServerError, w.Code)
+}
+
+func TestErrorHandlerBrokenPipeWritingErrorResponse(t *testing.T) {
+	// Preserve the original error but avoid another write after the error response fails.
+	for _, accept := range []string{"text/html", "application/json"} {
+		t.Run(accept, func(t *testing.T) {
+			var buf bytes.Buffer
+			ctx := telemetry.ContextWithLogger(context.Background(), slog.New(slog.NewJSONHandler(&buf, nil)))
+			w := &failingResponseWriter{recorder: httptest.NewRecorder(), err: syscall.EPIPE}
+
+			errorPage := func(w io.Writer, data interface{}) error {
+				_, err := w.Write([]byte("error page"))
+				return err
+			}
+			handler := errorHandler(errorPage, "", "")(func(w http.ResponseWriter, r *http.Request) error {
+				return errors.New("upstream failed")
+			})
+			r := httptest.NewRequestWithContext(ctx, http.MethodPost, "/update-lpa", nil)
+			r.Header.Set("Accept", accept)
+
+			handler.ServeHTTP(w, r)
+
+			entries := readLogEntries(t, &buf)
+			require.Len(t, entries, 2)
+			assert.Equal(t, "ERROR", entries[0]["level"])
+			assert.Equal(t, "upstream failed", entries[0]["msg"])
+			assert.Equal(t, "INFO", entries[1]["level"])
+			assert.Equal(t, "client disconnected while writing response", entries[1]["msg"])
+			assert.Equal(t, 1, w.writes)
+		})
+	}
+}
+
 func TestErrorHandlerUnauthorizedError(t *testing.T) {
 	assert := assert.New(t)
+
+	var buf bytes.Buffer
+	logHandler := slog.NewJSONHandler(&buf, nil)
+	ctx := telemetry.ContextWithLogger(context.Background(), slog.New(logHandler))
 
 	expectedErr := anUnauthorizedError{is: true}
 
@@ -95,7 +255,7 @@ func TestErrorHandlerUnauthorizedError(t *testing.T) {
 	})
 
 	w := httptest.NewRecorder()
-	r, _ := http.NewRequest("GET", "/path", nil)
+	r, _ := http.NewRequestWithContext(ctx, "GET", "/path", nil)
 
 	handler.ServeHTTP(w, r)
 
@@ -260,6 +420,10 @@ func TestPostFormDateString(t *testing.T) {
 func TestCancelledContext(t *testing.T) {
 	assert := assert.New(t)
 
+	var buf bytes.Buffer
+	logHandler := slog.NewJSONHandler(&buf, nil)
+	ctx := telemetry.ContextWithLogger(context.Background(), slog.New(logHandler))
+
 	expectedErr := context.Canceled
 
 	template := &mockTemplate{}
@@ -269,7 +433,7 @@ func TestCancelledContext(t *testing.T) {
 	})
 
 	w := httptest.NewRecorder()
-	r, _ := http.NewRequest("POST", "/", strings.NewReader("xsrfToken=the-real-one"))
+	r, _ := http.NewRequestWithContext(ctx, "POST", "/", strings.NewReader("xsrfToken=the-real-one"))
 
 	handler.ServeHTTP(w, r)
 
