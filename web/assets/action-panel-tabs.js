@@ -180,6 +180,11 @@ const handleAfterSwap = (event) => {
       event.detail.pathInfo && event.detail.pathInfo.requestPath,
     );
   }
+
+  const back = document.querySelector("[data-action-panel-back-auto]");
+  if (back) {
+    closeForm(back.closest("[data-action-panel-pane]"));
+  }
 };
 
 export default function actionPanelTabs() {

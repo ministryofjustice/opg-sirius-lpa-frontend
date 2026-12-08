@@ -36,12 +36,7 @@
         {{ end }}
 
         {{ if not .Documents }}
-            <span class="govuk-!-display-none"
-                  hx-get="{{ prefix (printf "/action-panel?donorId=%d&entity=%s&uid[]=%s" .DonorId (ToLower .Case.CaseType) .Case.UID) }}"
-                  hx-target=".action-panel__tabs"
-                  hx-swap="innerHTML"
-                  hx-trigger="load"
-            ></span>
+            <span class="govuk-!-display-none" data-action-panel-back-auto></span>
         {{ else }}
             <form class="form"
                 method="GET"
