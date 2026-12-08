@@ -188,7 +188,7 @@ func TestPostCreateAttorneyTransitions(t *testing.T) {
 			formKey:      "add-another",
 			redirect:     "/create-attorney?id=1&caseId=2&caseType=epa",
 			htmxRedirect: "/create-attorney?id=1&caseId=2&caseType=epa",
-			htmxSwap:     "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:     "innerHTML scroll:top",
 		},
 		{
 			name:         "LPA save without flow",
@@ -214,7 +214,7 @@ func TestPostCreateAttorneyTransitions(t *testing.T) {
 			formKey:      "add-another",
 			redirect:     "/create-attorney?id=1&caseId=2&caseType=lpa",
 			htmxRedirect: "/create-attorney?id=1&caseId=2&caseType=lpa",
-			htmxSwap:     "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:     "innerHTML scroll:top",
 		},
 		{
 			name:         "LPA add another with create flow",
@@ -224,7 +224,7 @@ func TestPostCreateAttorneyTransitions(t *testing.T) {
 			flowQuery:    "&flow=create",
 			redirect:     "/create-attorney?id=1&caseId=2&caseType=lpa&flow=create",
 			htmxRedirect: "/create-attorney?id=1&caseId=2&caseType=lpa&flow=create",
-			htmxSwap:     "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:     "innerHTML scroll:top",
 		},
 	}
 

@@ -138,7 +138,7 @@ func UpdateAttorney(client UpdateAttorneyClient, tmpl template.Template) Handler
 
 				if data.IsPartial {
 					data.HtmxRedirect = redirect
-					data.HtmxSwap = "innerHTML scroll:.action-panel__content:top"
+					data.HtmxSwap = "innerHTML scroll:top"
 					return tmpl(w, data)
 				}
 				return RedirectError(redirect)

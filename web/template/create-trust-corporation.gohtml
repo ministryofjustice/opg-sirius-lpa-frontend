@@ -19,20 +19,20 @@
              href=""
              hx-get="{{ prefix (printf "/create-replacement-attorney?id=%d&caseId=%d%s" .DonorId .CaseId .FlowQuery) }}"
              hx-target="closest [data-action-panel-form]"
-             hx-swap="innerHTML scroll:.action-panel__content:top">Add a person as a replacement attorney</a>
+             hx-swap="innerHTML scroll:top">Add a person as a replacement attorney</a>
         {{ else }}
           <a class="govuk-link govuk-link--no-visited-state"
              href=""
              hx-get="{{ prefix (printf "/create-attorney?id=%d&caseId=%d&caseType=lpa%s" .DonorId .CaseId .FlowQuery) }}"
              hx-target="closest [data-action-panel-form]"
-             hx-swap="innerHTML scroll:.action-panel__content:top">Add a person as an attorney</a>
+             hx-swap="innerHTML scroll:top">Add a person as an attorney</a>
         {{ end }}
       </div>
     {{ end }}
 
     <form class="form app-form--compact" method="POST"
           hx-post="{{ prefix .HtmxPost }}"
-          hx-target="closest [data-action-panel-form]" hx-swap="innerHTML"
+          hx-target="closest [data-action-panel-form]" hx-swap="innerHTML scroll:top"
     >
       {{ template "form-content" . }}
 

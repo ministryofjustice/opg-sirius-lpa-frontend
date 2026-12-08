@@ -24,7 +24,7 @@
             method="POST"
             hx-post="{{ if .IsUpdate }}{{ prefix (printf "/update-epa?id=%d&caseId=%d" .DonorId .CaseId) }}{{ else }}{{ prefix (printf "/create-epa?id=%d" .DonorId) }}{{ end }}"
             hx-target="closest [data-action-panel-form]"
-            hx-swap="innerHTML scroll:.action-panel__content:top">
+            hx-swap="innerHTML scroll:top">
 
         {{ template "form-content" . }}
 
