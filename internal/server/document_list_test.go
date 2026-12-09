@@ -427,7 +427,7 @@ func TestGetDocumentList(t *testing.T) {
 				},
 				{
 					Label:    "Create event",
-					URL:      "/create-event?id=82&entity=person",
+					URL:      "/create-event?id=1&entity=lpa",
 					IconName: "aw-new-event",
 					Disabled: false,
 					Hidden:   true,
@@ -596,7 +596,7 @@ func TestGetDocumentList(t *testing.T) {
 				},
 				{
 					Label:    "Create event",
-					URL:      "/create-event?id=82&entity=person&uid[]=7000-1234-0000",
+					URL:      "/create-event?id=1&entity=lpa&uid[]=7000-1234-0000",
 					IconName: "aw-new-event",
 					Disabled: false,
 					Hidden:   true,
@@ -1804,7 +1804,7 @@ func TestGetDocumentListWhenTemplateErrors(t *testing.T) {
 					},
 					{
 						Label:    "Create event",
-						URL:      "/create-event?id=82&entity=person",
+						URL:      "/create-event?id=1&entity=lpa",
 						IconName: "aw-new-event",
 						Disabled: false,
 						Hidden:   true,

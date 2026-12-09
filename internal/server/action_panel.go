@@ -84,6 +84,7 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 		id := selectedCase.ID
 
 		warningUrl = fmt.Sprintf("/create-warning?id=%d&entity=%s%s", donorId, caseType, caseUids)
+		eventUrl = fmt.Sprintf("/create-event?id=%d&entity=%s%s", id, caseType, caseUids)
 		complaintUrl = fmt.Sprintf("/create-complaint?id=%d&case=%s", id, caseType)
 		createDocumentUrl = fmt.Sprintf("/create-document?id=%d&case=%s", id, caseType)
 		changeStatusUrl = fmt.Sprintf("/update-status?id=%d&case=%s&donorId=%d%s", id, caseType, donorId, caseUids)
