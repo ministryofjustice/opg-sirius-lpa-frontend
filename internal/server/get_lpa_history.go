@@ -314,6 +314,8 @@ func normaliseLpaChanges(changes map[string]interface{}) map[string]interface{} 
 			if b, ok := v["1"].(bool); ok && b {
 				newVal = mappedName
 			}
+		default:
+			continue
 		}
 	}
 
