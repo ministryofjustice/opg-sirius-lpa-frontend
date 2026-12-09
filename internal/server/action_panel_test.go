@@ -283,6 +283,18 @@ func TestGetActionPanelWithUIDFilter(t *testing.T) {
 		On("Func", mock.Anything, ActionPanelData{
 			ActionPanelButtons: []ActionPanelButton{
 				{
+					Label:    "Create warning",
+					URL:      "/create-warning?id=123&entity=lpa&uid[]=7000-0000-0001",
+					IconName: "aw-create-warning",
+					Disabled: false,
+				},
+				{
+					Label:    "Create event",
+					URL:      "/create-event?id=123&entity=person&uid[]=7000-0000-0001",
+					IconName: "aw-new-event",
+					Disabled: false,
+				},
+				{
 					Label:    "Add complaint",
 					URL:      "/create-complaint?id=1&case=lpa",
 					IconName: "aw-log-complaint",
@@ -350,7 +362,7 @@ func TestGetActionPanelWithUIDFilter(t *testing.T) {
 				},
 				{
 					Label:    "New event",
-					URL:      "/create-event?id=123&entity=person&uid[]=7000-0000-0001",
+					URL:      "/create-event?id=1&entity=lpa&uid[]=7000-0000-0001",
 					IconName: "aw-new-event",
 					Disabled: false,
 				},
