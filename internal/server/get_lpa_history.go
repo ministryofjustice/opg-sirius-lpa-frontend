@@ -287,7 +287,7 @@ var appointmentTypeFieldsMap = map[string]string{
 	"caseAttorneyJointlyAndJointlyAndSeverally": "Jointly for some decisions, jointly and severally for others",
 }
 
-func normaliseLpaChanges(changes map[string]any) map[string]any {
+func normaliseLpaChanges(changes map[string]interface{}) map[string]interface{} {
 	var oldVal, newVal string
 
 	for field, mappedName := range appointmentTypeFieldsMap {
@@ -297,7 +297,7 @@ func normaliseLpaChanges(changes map[string]any) map[string]any {
 		}
 
 		switch v := value.(type) {
-		case []any:
+		case []interface{}:
 			if len(v) > 0 {
 				if b, ok := v[0].(bool); ok && b {
 					oldVal = mappedName
@@ -310,7 +310,7 @@ func normaliseLpaChanges(changes map[string]any) map[string]any {
 					continue
 				}
 			}
-		case map[string]any:
+		case map[string]interface{}:
 			if b, ok := v["1"].(bool); ok && b {
 				newVal = mappedName
 			}
@@ -318,9 +318,9 @@ func normaliseLpaChanges(changes map[string]any) map[string]any {
 	}
 
 	if oldVal != "" && newVal != "" {
-		changes["appointmentType"] = []string{oldVal, newVal}
-	} else {
-		changes["appointmentType"] = map[string]string{"1": newVal}
+		changes["appointmentType"] = []interface{}{oldVal, newVal}
+	} else if newVal != "" {
+		changes["appointmentType"] = map[string]interface{}{"1": newVal}
 	}
 
 	return changes
