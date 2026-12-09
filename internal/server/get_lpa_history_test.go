@@ -696,3 +696,113 @@ func TestGetLpaHistoryNormalisesFeeDecisionChanges(t *testing.T) {
 		})
 	}
 }
+
+func TestGetLpaHistoryNormalisesLpaAppointmentTypeChanges(t *testing.T) {
+	tests := []struct {
+		name            string
+		inputChanges    interface{}
+		expectedChanges interface{}
+	}{
+		{
+			name: "Appointment type added",
+			inputChanges: map[string]interface{}{
+				"caseAttorneySingular": map[string]interface{}{"1": true},
+			},
+			expectedChanges: map[string]interface{}{
+				"caseAttorneySingular": map[string]interface{}{"1": true},
+				"appointmentType":      map[string]interface{}{"1": "One attorney appointed"},
+			},
+		},
+		{
+			name: "Appointment type updated from singular to jointly",
+			inputChanges: map[string]interface{}{
+				"caseAttorneySingular": []interface{}{true, false},
+				"caseAttorneyJointly":  []interface{}{false, true},
+			},
+			expectedChanges: map[string]interface{}{
+				"caseAttorneySingular": []interface{}{true, false},
+				"caseAttorneyJointly":  []interface{}{false, true},
+				"appointmentType":      []interface{}{"One attorney appointed", "Jointly"},
+			},
+		},
+		{
+			name: "Appointment type updated from jointly and severally to jointly and jointly and severally",
+			inputChanges: map[string]interface{}{
+				"caseAttorneyJointlyAndSeverally":           []interface{}{true, false},
+				"caseAttorneyJointlyAndJointlyAndSeverally": []interface{}{false, true},
+			},
+			expectedChanges: map[string]interface{}{
+				"caseAttorneyJointlyAndSeverally":           []interface{}{true, false},
+				"caseAttorneyJointlyAndJointlyAndSeverally": []interface{}{false, true},
+				"appointmentType":                           []interface{}{"Jointly and severally", "Jointly for some decisions, jointly and severally for others"},
+			},
+		},
+		{
+			name: "Do nothing if there are no appointment type changes",
+			inputChanges: map[string]interface{}{
+				"randomChange": map[string]interface{}{"1": true},
+			},
+			expectedChanges: map[string]interface{}{
+				"randomChange": map[string]interface{}{"1": true},
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			response := sirius.LpaEventsResponse{
+				Events: []sirius.LpaEvent{
+					{
+						ID:         99,
+						CreatedOn:  "2026-11-04T18:17:47+00:00",
+						Type:       "UPD",
+						Hash:       "a",
+						SourceType: shared.LpaEventSourceTypeLpa,
+						OwningCase: sirius.OwningCase{ID: 1, CaseType: "LPA"},
+						Changes:    tc.inputChanges,
+					},
+				},
+				Total: 1,
+				Metadata: sirius.EventMetaData{
+					SourceTypes: []sirius.SourceType{{SourceType: shared.LpaEventSourceTypeLpa, Total: 1}},
+				},
+			}
+
+			expectedEvents := []sirius.LpaEvent{
+				{
+					ID:         99,
+					CreatedOn:  "2026-11-04T18:17:47+00:00",
+					Type:       "UPD",
+					Hash:       "a",
+					SourceType: shared.LpaEventSourceTypeLpa,
+					OwningCase: sirius.OwningCase{ID: 1, CaseType: "LPA"},
+					Changes:    tc.expectedChanges,
+				},
+			}
+
+			client := &mockGetLpaHistory{}
+			client.On("RefDataByCategory", mock.Anything, sirius.FeeReductionTypeCategory).Return([]sirius.RefDataItem(nil), nil)
+			client.On("RefDataByCategory", mock.Anything, sirius.ComplaintCategory).Return([]sirius.RefDataItem(nil), nil)
+			client.On("RefDataByCategory", mock.Anything, sirius.ComplainantCategory).Return([]sirius.RefDataItem(nil), nil)
+			client.On("RefDataByCategory", mock.Anything, sirius.ComplaintOrigin).Return([]sirius.RefDataItem(nil), nil)
+			client.On("RefDataByCategory", mock.Anything, sirius.CompensationType).Return([]sirius.RefDataItem(nil), nil)
+			client.On("RefDataByCategory", mock.Anything, sirius.FeeDecisionTypeCategory).Return([]sirius.RefDataItem(nil), nil)
+			client.On("GetUserDetails", mock.Anything).Return(sirius.User{}, nil)
+			client.On("GetEvents", mock.Anything, "123", []string(nil), []string{}, []string{}, "desc").Return(response, nil)
+
+			template := &mockTemplate{}
+			template.On("Func", mock.Anything, mock.MatchedBy(func(data getLpaHistory) bool {
+				return assert.Equal(t, expectedEvents, data.Events)
+			})).Return(nil)
+
+			server := newMockServer("/lpa-api/v1/persons/{donorId}/events", GetLpaHistory(client, template.Func))
+
+			req, _ := http.NewRequest(http.MethodGet, "/lpa-api/v1/persons/123/events", nil)
+			resp, err := server.serve(req)
+
+			assert.Nil(t, err)
+			assert.Equal(t, http.StatusOK, resp.Code)
+			mock.AssertExpectationsForObjects(t, client, template)
+		})
+	}
+}
