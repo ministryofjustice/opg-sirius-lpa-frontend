@@ -30,9 +30,9 @@
         {{ template "form-content" . }}
 
         <div class="govuk-button-group govuk-!-padding-top-2">
-            <button class="govuk-button" data-module="govuk-button" type="submit">Save</button>
+            <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
             {{if and (not .IsEditing) (.AllowNewNotifiedPerson)  }}
-                <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another-notified-person" value="Save and add another notified person" />
+                <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another-notified-person" value="Save and add another notified person" data-disable-after-click="true" />
             {{ end }}
             {{ if and (.IsEditing) (ne .NextNotifiedPersonId 0) }}
                 <input class="govuk-button" data-module="govuk-button" type="submit" name="next-notified-person" value="Save and edit next notified person" />
@@ -61,9 +61,9 @@
             <form class="form app-form--compact" method="POST">
                 {{ template "form-content" . }}
                 <div class="govuk-button-group">
-                    <button class="govuk-button" data-module="govuk-button" type="submit">Save</button>
+                    <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
                     {{ if and (not .IsEditing) (.AllowNewNotifiedPerson) }}
-                        <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another-notified-person" value="Save and add another notified person" />
+                        <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another-notified-person" value="Save and add another notified person" data-disable-after-click="true" />
                     {{ end }}
                     {{ if and (.IsEditing) (ne .NextNotifiedPersonId 0) }}
                         <input class="govuk-button" data-module="govuk-button" type="submit" name="next-notified-person" value="Save and edit next notified person" />

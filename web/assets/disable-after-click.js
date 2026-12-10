@@ -1,6 +1,9 @@
-const disableAfterClick = () => {
-  document
-    .querySelectorAll('button[type="submit"][data-disable-after-click="true"]')
+const disableAfterClick = (scope) => {
+  scope = scope || document;
+  scope
+    .querySelectorAll(
+      'button[type="submit"][data-disable-after-click="true"], input[type="submit"][data-disable-after-click="true"]',
+    )
     .forEach((button) => {
       if (!button.form) {
         return false;
@@ -15,7 +18,10 @@ const disableAfterClick = () => {
           }
 
           button.ariaDisabled = "true";
-          button.setAttribute("disabled", "true");
+
+          setTimeout(() => {
+            button.setAttribute("disabled", "true");
+          }, 0);
         },
         false,
       );
