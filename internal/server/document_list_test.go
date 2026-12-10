@@ -324,20 +324,13 @@ func TestGetDocumentList(t *testing.T) {
 				Calendar:       true,
 			}
 
+			var got documentPageData
 			template := &mockTemplate{}
 			template.
-				On("Func", mock.Anything, mock.MatchedBy(func(data documentPageData) bool {
-					return assert.Equal(t, data.SelectedCases, tc.expectedCases) &&
-						assert.Equal(t, data.Person, expectedDonor) &&
-						assert.Equal(t, data.DocumentList, tc.documentList) &&
-						assert.Equal(t, data.MultipleCasesSelected, tc.expectedMultiple) &&
-						assert.Equal(t, data.DonorID, 82) &&
-						assert.Equal(t, data.CaseUids, tc.caseUids) &&
-						assert.Equal(t, data.HasV1PersonsGetPermission, tc.hasV1PersonsGetPermission) &&
-						assert.Equal(t, data.SelectedCaseIds, tc.selectedCaseIds) &&
-						assert.Equal(t, data.HeaderButtons, headerButtons) &&
-						assert.Equal(t, data.Pane, 1)
-				})).
+				On("Func", mock.Anything, mock.Anything).
+				Run(func(args mock.Arguments) {
+					got = args.Get(1).(documentPageData)
+				}).
 				Return(nil)
 
 			server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -347,6 +340,17 @@ func TestGetDocumentList(t *testing.T) {
 
 			assert.Nil(t, err)
 			mock.AssertExpectationsForObjects(t, client, template)
+
+			assert.Equal(t, tc.expectedCases, got.SelectedCases)
+			assert.Equal(t, expectedDonor, got.Person)
+			assert.Equal(t, tc.documentList, got.DocumentList)
+			assert.Equal(t, tc.expectedMultiple, got.MultipleCasesSelected)
+			assert.Equal(t, 82, got.DonorID)
+			assert.Equal(t, tc.caseUids, got.CaseUids)
+			assert.Equal(t, tc.hasV1PersonsGetPermission, got.HasV1PersonsGetPermission)
+			assert.Equal(t, tc.selectedCaseIds, got.SelectedCaseIds)
+			assert.Equal(t, headerButtons, got.HeaderButtons)
+			assert.Equal(t, 1, got.Pane)
 		})
 	}
 }
@@ -492,22 +496,13 @@ func TestDocumentListShowsValidationErrorWhenNoDocumentsSelected(t *testing.T) {
 		On("PersonReferences", mock.Anything, 82).
 		Return([]sirius.PersonReference{{ID: 987}}, nil)
 
+	var got documentPageData
 	template := &mockTemplate{}
 	template.
-		On("Func", mock.Anything, mock.MatchedBy(func(data documentPageData) bool {
-			return assert.Equal(t, data.SelectedCases, cases) &&
-				assert.Equal(t, data.Person, expectedDonor) &&
-				assert.Equal(t, data.DocumentList, allDocumentList) &&
-				assert.Equal(t, data.MultipleCasesSelected, true) &&
-				assert.Equal(t, data.DonorID, 82) &&
-				assert.Equal(t, data.HasV1PersonsGetPermission, false) &&
-				assert.Equal(t, data.SelectedCaseIds, "1+2") &&
-				assert.Equal(t, data.HeaderButtons, SiriusHeaderButtons{
-					BackToTimeline: true,
-					Calendar:       true,
-				}) &&
-				assert.Equal(t, data.Pane, 1)
-		})).
+		On("Func", mock.Anything, mock.Anything).
+		Run(func(args mock.Arguments) {
+			got = args.Get(1).(documentPageData)
+		}).
 		Return(nil)
 
 	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -523,6 +518,20 @@ func TestDocumentListShowsValidationErrorWhenNoDocumentsSelected(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.Code)
 
 	mock.AssertExpectationsForObjects(t, client, template)
+
+	assert.Equal(t, cases, got.SelectedCases)
+	assert.Equal(t, expectedDonor, got.Person)
+	assert.Equal(t, allDocumentList, got.DocumentList)
+	assert.Equal(t, true, got.MultipleCasesSelected)
+	assert.Equal(t, 82, got.DonorID)
+	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "1+2", got.SelectedCaseIds)
+	assert.Equal(t, SiriusHeaderButtons{
+		BackToTimeline: true,
+		Calendar:       true,
+	}, got.HeaderButtons)
+	assert.Equal(t, 1, got.Pane)
+
 	client.AssertNotCalled(t, "DownloadMultiple")
 }
 
@@ -574,23 +583,13 @@ func TestDocumentListDismissValidation(t *testing.T) {
 
 	expectedCases := []sirius.Case{cases[0], cases[1]}
 
+	var got documentPageData
 	template := &mockTemplate{}
 	template.
-		On("Func", mock.Anything, mock.MatchedBy(func(data documentPageData) bool {
-			return assert.Equal(t, data.SelectedCases, expectedCases) &&
-				assert.Equal(t, data.Person, expectedDonor) &&
-				assert.Equal(t, data.DocumentList, twoCasesDocumentList) &&
-				assert.Equal(t, data.MultipleCasesSelected, true) &&
-				assert.Equal(t, data.DonorID, 82) &&
-				assert.Equal(t, data.CaseUids, "&uid[]=7000-1234-0000&uid[]=7000-9876-0000") &&
-				assert.Equal(t, data.HasV1PersonsGetPermission, false) &&
-				assert.Equal(t, data.SelectedCaseIds, "1+2") &&
-				assert.Equal(t, data.HeaderButtons, SiriusHeaderButtons{
-					BackToTimeline: true,
-					Calendar:       true,
-				}) &&
-				assert.Equal(t, data.Pane, 1)
-		})).
+		On("Func", mock.Anything, mock.Anything).
+		Run(func(args mock.Arguments) {
+			got = args.Get(1).(documentPageData)
+		}).
 		Return(nil)
 
 	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -608,6 +607,21 @@ func TestDocumentListDismissValidation(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.Code)
 
 	mock.AssertExpectationsForObjects(t, client, template)
+
+	assert.Equal(t, expectedCases, got.SelectedCases)
+	assert.Equal(t, expectedDonor, got.Person)
+	assert.Equal(t, twoCasesDocumentList, got.DocumentList)
+	assert.Equal(t, true, got.MultipleCasesSelected)
+	assert.Equal(t, 82, got.DonorID)
+	assert.Equal(t, "&uid[]=7000-1234-0000&uid[]=7000-9876-0000", got.CaseUids)
+	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "1+2", got.SelectedCaseIds)
+	assert.Equal(t, SiriusHeaderButtons{
+		BackToTimeline: true,
+		Calendar:       true,
+	}, got.HeaderButtons)
+	assert.Equal(t, 1, got.Pane)
+
 	client.AssertNotCalled(t, "DownloadMultiple")
 }
 
@@ -833,22 +847,13 @@ func TestGetDocumentListWhenTemplateErrors(t *testing.T) {
 		On("PersonReferences", mock.Anything, 82).
 		Return([]sirius.PersonReference{{ID: 987}}, nil)
 
+	var got documentPageData
 	template := &mockTemplate{}
 	template.
-		On("Func", mock.Anything, mock.MatchedBy(func(data documentPageData) bool {
-			return assert.Equal(t, data.SelectedCases, cases) &&
-				assert.Equal(t, data.Person, expectedDonor) &&
-				assert.Equal(t, data.DocumentList, singleDocumentList) &&
-				assert.Equal(t, data.MultipleCasesSelected, false) &&
-				assert.Equal(t, data.DonorID, 82) &&
-				assert.Equal(t, data.HasV1PersonsGetPermission, false) &&
-				assert.Equal(t, data.SelectedCaseIds, "1") &&
-				assert.Equal(t, data.HeaderButtons, SiriusHeaderButtons{
-					BackToTimeline: true,
-					Calendar:       true,
-				}) &&
-				assert.Equal(t, data.Pane, 1)
-		})).
+		On("Func", mock.Anything, mock.Anything).
+		Run(func(args mock.Arguments) {
+			got = args.Get(1).(documentPageData)
+		}).
 		Return(errExample)
 
 	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -858,6 +863,19 @@ func TestGetDocumentListWhenTemplateErrors(t *testing.T) {
 
 	assert.Equal(t, errExample, err)
 	mock.AssertExpectationsForObjects(t, client, template)
+
+	assert.Equal(t, cases, got.SelectedCases)
+	assert.Equal(t, expectedDonor, got.Person)
+	assert.Equal(t, singleDocumentList, got.DocumentList)
+	assert.Equal(t, false, got.MultipleCasesSelected)
+	assert.Equal(t, 82, got.DonorID)
+	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "1", got.SelectedCaseIds)
+	assert.Equal(t, SiriusHeaderButtons{
+		BackToTimeline: true,
+		Calendar:       true,
+	}, got.HeaderButtons)
+	assert.Equal(t, 1, got.Pane)
 }
 
 func TestSuccessMessageFormatter(t *testing.T) {
@@ -1030,25 +1048,13 @@ func TestDocumentListDownloadMultipleInfectedError(t *testing.T) {
 		On("PersonReferences", mock.Anything, 82).
 		Return([]sirius.PersonReference{{ID: 987}}, nil)
 
+	var got documentPageData
 	template := &mockTemplate{}
 	template.
-		On("Func", mock.Anything, mock.MatchedBy(func(data documentPageData) bool {
-			return assert.Equal(t, data.SelectedCases, cases) &&
-				assert.Equal(t, data.Person, expectedDonor) &&
-				assert.Equal(t, data.DocumentList, allDocumentList) &&
-				assert.Equal(t, data.MultipleCasesSelected, true) &&
-				assert.Equal(t, data.DonorID, 82) &&
-				assert.Equal(t, data.HasV1PersonsGetPermission, false) &&
-				assert.Equal(t, data.SelectedCaseIds, "1+2") &&
-				assert.Equal(t, data.HeaderButtons, SiriusHeaderButtons{
-					BackToTimeline: true,
-					Calendar:       true,
-				}) &&
-				assert.Equal(t, data.Pane, 1) &&
-				assert.Equal(t, data.Error, sirius.ValidationError{
-					Detail: "One or more of the following documents could not be downloaded due to being infected.",
-				})
-		})).
+		On("Func", mock.Anything, mock.Anything).
+		Run(func(args mock.Arguments) {
+			got = args.Get(1).(documentPageData)
+		}).
 		Return(nil)
 
 	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -1065,5 +1071,22 @@ func TestDocumentListDownloadMultipleInfectedError(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.Code)
 
 	mock.AssertExpectationsForObjects(t, client, template)
+
+	assert.Equal(t, cases, got.SelectedCases)
+	assert.Equal(t, expectedDonor, got.Person)
+	assert.Equal(t, allDocumentList, got.DocumentList)
+	assert.Equal(t, true, got.MultipleCasesSelected)
+	assert.Equal(t, 82, got.DonorID)
+	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "1+2", got.SelectedCaseIds)
+	assert.Equal(t, SiriusHeaderButtons{
+		BackToTimeline: true,
+		Calendar:       true,
+	}, got.HeaderButtons)
+	assert.Equal(t, 1, got.Pane)
+	assert.Equal(t, sirius.ValidationError{
+		Detail: "One or more of the following documents could not be downloaded due to being infected.",
+	}, got.Error)
+
 	client.AssertNotCalled(t, "DownloadMultiple")
 }

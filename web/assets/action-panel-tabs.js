@@ -163,7 +163,7 @@ const handleKeydown = (event) => {
 
 const handleBeforeRequest = (event) => {
   const elt = event.detail.elt;
-  if (!elt.closest || !elt.closest("[data-action-panel-buttons]")) {
+  if (!elt.closest?.("[data-action-panel-buttons]")) {
     return;
   }
 
@@ -174,7 +174,7 @@ const handleBeforeRequest = (event) => {
 
 const handleAfterSwap = (event) => {
   const target = event.detail.target;
-  if (target?.matches && target.matches("[data-action-panel-form]")) {
+  if (target?.matches?.("[data-action-panel-form]")) {
     openForm(target, event.detail.pathInfo?.requestPath);
   }
 
