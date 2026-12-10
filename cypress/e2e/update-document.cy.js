@@ -1,29 +1,4 @@
 describe("Edit a document", () => {
-  const visitWithNotifySettings = (sendingLettersViaNotify, usesNotify) => {
-    cy.addMock("/lpa-api/v1/templates/lpa", "GET", {
-      status: 200,
-      body: {
-        "LP-A": {
-          label: "LPA Registered Notification",
-          inserts: {},
-          govukNotify: usesNotify,
-        },
-      },
-    });
-
-    cy.addMock("/config", "GET", {
-      status: 200,
-      body: {
-        featureToggles: {
-          poasBlankSections: true,
-          poasSendingLettersViaNotify: sendingLettersViaNotify,
-        },
-      },
-    });
-
-    cy.visit("/edit-document?id=800&case=lpa");
-  };
-
   beforeEach(() => {
     cy.addMock("/lpa-api/v1/cases/800", "GET", {
       status: 200,
@@ -78,16 +53,6 @@ describe("Edit a document", () => {
       },
     });
 
-    cy.addMock("/config", "GET", {
-      status: 200,
-      body: {
-        featureToggles: {
-          poasBlankSections: true,
-          poasSendingLettersViaNotify: false,
-        },
-      },
-    });
-
     cy.visit("/update-document?id=800&case=lpa");
   });
 
@@ -98,44 +63,26 @@ describe("Edit a document", () => {
     cy.contains("button", "Delete draft");
     cy.contains("button", "Publish draft");
     cy.contains("button", "Publish and post via Notify").should("not.exist");
-    cy.contains("button", "Publish and Send").should("not.exist");
-    cy.contains(
-      "When you publish this letter it will automatically be sent via GOV.UK Notify",
-    ).should("not.exist");
     cy.contains("button", "Save and exit");
     cy.contains("span", "Insert blank sections of the LPA");
   });
 
-  it("shows the send warning and button when the template uses Notify but the toggle is off", () => {
-    visitWithNotifySettings(false, true);
+  it("shows separate publish and send buttons when the template uses Notify", () => {
+    cy.addMock("/lpa-api/v1/templates/lpa", "GET", {
+      status: 200,
+      body: {
+        "LP-A": {
+          label: "LPA Registered Notification",
+          inserts: {},
+          govukNotify: true,
+        },
+      },
+    });
+    cy.visit("/update-document?id=800&case=lpa");
 
-    cy.contains(
-      "When you publish this letter it will automatically be sent via GOV.UK Notify",
-    ).should("exist");
-    cy.contains("button", "Publish and Send").should("exist");
+    cy.contains("button", "Publish")
+    cy.contains("button", "Publish and post via Notify")
     cy.contains("button", "Publish draft").should("not.exist");
-    cy.contains("button", "Publish and post via Notify").should("not.exist");
-  });
-
-  it("shows the publish button without a warning when the toggle is on but the template does not use Notify", () => {
-    visitWithNotifySettings(true, false);
-
-    cy.contains("button", "Publish draft").should("exist");
-    cy.contains("button", "Publish and post via Notify").should("not.exist");
-    cy.contains("button", "Publish and Send").should("not.exist");
-    cy.contains("When you publish this letter").should("not.exist");
-  });
-
-  it("shows separate publish and send buttons when the toggle is on and the template uses Notify", () => {
-    visitWithNotifySettings(true, true);
-
-    cy.contains(
-      "When you publish this letter it will automatically be sent via GOV.UK Notify",
-    ).should("not.exist");
-    cy.contains("button", "Publish").should("exist");
-    cy.contains("button", "Publish and post via Notify").should("exist");
-    cy.contains("button", "Publish draft").should("not.exist");
-    cy.contains("button", "Publish and Send").should("not.exist");
   });
 
   it("does not display the blank sections option on an EPA case", () => {
