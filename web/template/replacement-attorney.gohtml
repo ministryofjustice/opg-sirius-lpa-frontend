@@ -40,12 +40,12 @@
     {{ template "form-content" . }}
 
     <div class="govuk-button-group govuk-!-padding-top-2">
-      <button class="govuk-button" data-module="govuk-button" type="submit">Save</button>
+      <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
       {{ if not .IsEditing }}
         <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another" value="Save and add another replacement attorney" />
       {{ end }}
       {{ if ne .NextAttorneyId 0 }}
-        <input class="govuk-button" data-module="govuk-button" type="submit" name="update-next-attorney" value="Save and update next replacement attorney" />
+        <input class="govuk-button" data-module="govuk-button" type="submit" name="update-next-attorney" value="Save and update next replacement attorney" data-disable-after-click="true" />
       {{ end }}
       <a class="govuk-link govuk-link--no-visited-state"
          href=""
@@ -81,9 +81,9 @@
         {{ template "form-content" . }}
 
         <div class="govuk-button-group govuk-!-padding-top-2">
-          <button class="govuk-button" data-module="govuk-button" type="submit">Save</button>
+          <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
           {{ if not .IsEditing }}
-            <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another" value="Save and add another replacement attorney" />
+            <input class="govuk-button" data-module="govuk-button" type="submit" name="add-another" value="Save and add another replacement attorney" data-disable-after-click="true" />
           {{ end }}
           {{ if ne .NextAttorneyId 0 }}
             <input class="govuk-button" data-module="govuk-button" type="submit" name="update-next-attorney" value="Save and update next replacement attorney" />
