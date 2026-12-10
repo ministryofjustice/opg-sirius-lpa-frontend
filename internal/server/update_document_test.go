@@ -66,97 +66,89 @@ func (m *mockUpdateDocumentClient) FeatureToggles(ctx sirius.Context) (sirius.Fe
 func TestGetUpdateDocument(t *testing.T) {
 	for _, caseType := range []string{"lpa", "epa", "digital_lpa", "lpa_htmx"} {
 		t.Run(caseType, func(t *testing.T) {
-			for _, sendingLettersViaNotify := range []bool{false, true} {
-				t.Run(fmt.Sprintf("SendingLettersViaNotify=%t", sendingLettersViaNotify), func(t *testing.T) {
-					htmx := false
-					actualCaseType := caseType
-					if actualCaseType == "lpa_htmx" {
-						htmx = true
-						actualCaseType = "lpa"
-					}
-					caseItem := sirius.Case{Donor: &sirius.Person{ID: 1}, CaseType: actualCaseType, UID: "7000"}
-
-					document := sirius.Document{
-						ID:         1,
-						UUID:       "dfef6714-b4fe-44c2-b26e-90dfe3663e95",
-						SystemType: "LP-LETTER",
-						Type:       sirius.TypeDraft,
-					}
-
-					documents := []sirius.Document{
-						document,
-					}
-
-					documentTemplates := []sirius.DocumentTemplateData{
-						{
-							TemplateId: "LP-LETTER",
-							UsesNotify: true,
-						},
-					}
-
-					client := &mockUpdateDocumentClient{}
-					client.
-						On("Case", mock.Anything, 155).
-						Return(caseItem, nil)
-					client.
-						On("Documents", mock.Anything, sirius.CaseType(actualCaseType), 155, []string{sirius.TypeDraft}, []string{}).
-						Return(documents, nil)
-					client.
-						On("DocumentByUUID", mock.Anything, document.UUID).
-						Return(document, nil)
-					client.
-						On("DocumentTemplates", mock.Anything, sirius.CaseType(actualCaseType)).
-						Return(documentTemplates, nil)
-					client.
-						On("FeatureToggles", mock.Anything).
-						Return(sirius.FeatureToggles{"poasSendingLettersViaNotify": sendingLettersViaNotify}, nil)
-
-					template := &mockTemplate{}
-					templateData := updateDocumentData{
-						IsPartial:               htmx,
-						SendingLettersViaNotify: sendingLettersViaNotify,
-						Case:                    caseItem,
-						DonorId:                 1,
-						Documents:               documents,
-						Document:                document,
-						UsesNotify:              true,
-						Section11:               Section11,
-						Section10And11:          Section10And11,
-						Section15:               Section15,
-						Section11And15:          Section11And15,
-						Section10And11And15:     Section10And11And15,
-						Section12And13And15:     Section12And13And15,
-					}
-
-					if actualCaseType == "digital_lpa" {
-						caseSummary := sirius.CaseSummary{DigitalLpa: sirius.DigitalLpa{}, TaskList: []sirius.Task{}}
-
-						client.
-							On("CaseSummary", mock.Anything, "7000").
-							Return(caseSummary, nil)
-
-						templateData.CaseSummary = caseSummary
-					}
-
-					template.
-						On("Func", mock.Anything, templateData).
-						Return(nil)
-
-					r, _ := http.NewRequest(http.MethodGet, "/?id=155&case="+actualCaseType, nil)
-					w := httptest.NewRecorder()
-
-					if htmx {
-						r.Header.Add("HX-Request", "true")
-					}
-
-					err := UpdateDocument(client, template.Func)(w, r)
-					resp := w.Result()
-
-					assert.Nil(t, err)
-					assert.Equal(t, http.StatusOK, resp.StatusCode)
-					mock.AssertExpectationsForObjects(t, client, template)
-				})
+			htmx := false
+			actualCaseType := caseType
+			if actualCaseType == "lpa_htmx" {
+				htmx = true
+				actualCaseType = "lpa"
 			}
+			caseItem := sirius.Case{Donor: &sirius.Person{ID: 1}, CaseType: actualCaseType, UID: "7000"}
+
+			document := sirius.Document{
+				ID:         1,
+				UUID:       "dfef6714-b4fe-44c2-b26e-90dfe3663e95",
+				SystemType: "LP-LETTER",
+				Type:       sirius.TypeDraft,
+			}
+
+			documents := []sirius.Document{
+				document,
+			}
+
+			documentTemplates := []sirius.DocumentTemplateData{
+				{
+					TemplateId: "LP-LETTER",
+					UsesNotify: true,
+				},
+			}
+
+			client := &mockUpdateDocumentClient{}
+			client.
+				On("Case", mock.Anything, 155).
+				Return(caseItem, nil)
+			client.
+				On("Documents", mock.Anything, sirius.CaseType(actualCaseType), 155, []string{sirius.TypeDraft}, []string{}).
+				Return(documents, nil)
+			client.
+				On("DocumentByUUID", mock.Anything, document.UUID).
+				Return(document, nil)
+			client.
+				On("DocumentTemplates", mock.Anything, sirius.CaseType(actualCaseType)).
+				Return(documentTemplates, nil)
+
+			template := &mockTemplate{}
+			templateData := updateDocumentData{
+				IsPartial:           htmx,
+				Case:                caseItem,
+				DonorId:             1,
+				Documents:           documents,
+				Document:            document,
+				UsesNotify:          true,
+				Section11:           Section11,
+				Section10And11:      Section10And11,
+				Section15:           Section15,
+				Section11And15:      Section11And15,
+				Section10And11And15: Section10And11And15,
+				Section12And13And15: Section12And13And15,
+			}
+
+			if actualCaseType == "digital_lpa" {
+				caseSummary := sirius.CaseSummary{DigitalLpa: sirius.DigitalLpa{}, TaskList: []sirius.Task{}}
+
+				client.
+					On("CaseSummary", mock.Anything, "7000").
+					Return(caseSummary, nil)
+
+				templateData.CaseSummary = caseSummary
+			}
+
+			template.
+				On("Func", mock.Anything, templateData).
+				Return(nil)
+
+			r, _ := http.NewRequest(http.MethodGet, "/?id=155&case="+actualCaseType, nil)
+			w := httptest.NewRecorder()
+
+			if htmx {
+				r.Header.Add("HX-Request", "true")
+			}
+
+			err := UpdateDocument(client, template.Func)(w, r)
+			resp := w.Result()
+
+			assert.Nil(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			mock.AssertExpectationsForObjects(t, client, template)
 		})
 	}
 }
@@ -190,9 +182,6 @@ func TestPostSaveDocument(t *testing.T) {
 			client.
 				On("DocumentTemplates", mock.Anything, sirius.CaseType(caseType)).
 				Return([]sirius.DocumentTemplateData{}, nil)
-			client.
-				On("FeatureToggles", mock.Anything).
-				Return(sirius.FeatureToggles{}, nil)
 
 			template := &mockTemplate{}
 			templateData := updateDocumentData{
@@ -273,9 +262,6 @@ func TestPostDeleteDocument(t *testing.T) {
 			client.
 				On("DeleteDocument", mock.Anything, document.UUID).
 				Return(nil)
-			client.
-				On("FeatureToggles", mock.Anything).
-				Return(sirius.FeatureToggles{}, nil)
 
 			template := &mockTemplate{}
 			errExample = nil
@@ -402,9 +388,6 @@ func TestPostPublishDocument(t *testing.T) {
 					client.
 						On("Case", mock.Anything, 544).
 						Return(caseItem, nil)
-					client.
-						On("FeatureToggles", mock.Anything).
-						Return(sirius.FeatureToggles{}, nil)
 
 					template := &mockTemplate{}
 					errExample = nil
@@ -515,9 +498,6 @@ func TestPostPreviewDocument(t *testing.T) {
 	client.
 		On("DocumentTemplates", mock.Anything, sirius.CaseTypeLpa).
 		Return([]sirius.DocumentTemplateData{}, nil)
-	client.
-		On("FeatureToggles", mock.Anything).
-		Return(sirius.FeatureToggles{}, nil)
 
 	template := &mockTemplate{}
 
@@ -576,9 +556,6 @@ func TestPostSaveDocumentAndExit(t *testing.T) {
 			client.
 				On("Case", mock.Anything, 987).
 				Return(caseItem, nil)
-			client.
-				On("FeatureToggles", mock.Anything).
-				Return(sirius.FeatureToggles{}, nil)
 
 			template := &mockTemplate{}
 
@@ -647,9 +624,6 @@ func TestGetUpdateDocumentWhenCaseErrors(t *testing.T) {
 	client.
 		On("Case", mock.Anything, 222).
 		Return(sirius.Case{}, errExample)
-	client.
-		On("FeatureToggles", mock.Anything).
-		Return(sirius.FeatureToggles{}, nil)
 
 	r, _ := http.NewRequest(http.MethodGet, "/?id=222&case=lpa", nil)
 	w := httptest.NewRecorder()
@@ -673,9 +647,6 @@ func TestGetCreateDocumentWhenFailureOnDocuments(t *testing.T) {
 	client.
 		On("DocumentTemplates", mock.Anything, sirius.CaseTypeLpa).
 		Return([]sirius.DocumentTemplateData{}, nil)
-	client.
-		On("FeatureToggles", mock.Anything).
-		Return(sirius.FeatureToggles{}, nil)
 
 	r, _ := http.NewRequest(http.MethodGet, "/?id=535&case=lpa", nil)
 	w := httptest.NewRecorder()
@@ -712,9 +683,6 @@ func TestGetCreateDocumentWhenFailureOnDocumentByUUID(t *testing.T) {
 	client.
 		On("DocumentTemplates", mock.Anything, sirius.CaseTypeLpa).
 		Return([]sirius.DocumentTemplateData{}, nil)
-	client.
-		On("FeatureToggles", mock.Anything).
-		Return(sirius.FeatureToggles{}, nil)
 
 	r, _ := http.NewRequest(http.MethodGet, "/?id=843&case=lpa", nil)
 	w := httptest.NewRecorder()
@@ -751,9 +719,6 @@ func TestGetUpdateDocumentWhenTemplateErrors(t *testing.T) {
 	client.
 		On("DocumentTemplates", mock.Anything, sirius.CaseTypeLpa).
 		Return([]sirius.DocumentTemplateData{}, nil)
-	client.
-		On("FeatureToggles", mock.Anything).
-		Return(sirius.FeatureToggles{}, nil)
 
 	template := &mockTemplate{}
 	template.
@@ -860,9 +825,6 @@ func TestPostPublishDocumentWithBlankSections(t *testing.T) {
 			client.
 				On("DocumentTemplates", mock.Anything, sirius.CaseType("lpa")).
 				Return([]sirius.DocumentTemplateData{}, nil)
-			client.
-				On("FeatureToggles", mock.Anything).
-				Return(sirius.FeatureToggles{}, nil)
 
 			template := &mockTemplate{}
 			template.
@@ -947,9 +909,6 @@ func TestPostDocumentWithBlankSectionsWhenNoSectionsSelected(t *testing.T) {
 			client.
 				On("DocumentTemplates", mock.Anything, sirius.CaseType("lpa")).
 				Return([]sirius.DocumentTemplateData{}, nil)
-			client.
-				On("FeatureToggles", mock.Anything).
-				Return(sirius.FeatureToggles{}, nil)
 
 			template := &mockTemplate{}
 			template.
@@ -1025,9 +984,6 @@ func TestPostDocumentWithBlankSectionsWhenSection11SelectedButNoCount(t *testing
 			client.
 				On("DocumentTemplates", mock.Anything, sirius.CaseType("lpa")).
 				Return([]sirius.DocumentTemplateData{}, nil)
-			client.
-				On("FeatureToggles", mock.Anything).
-				Return(sirius.FeatureToggles{}, nil)
 
 			template := &mockTemplate{}
 			template.
@@ -1105,9 +1061,6 @@ func TestPostDocumentWithBlankSectionsWhenSection11And15SelectedButNoCount(t *te
 			client.
 				On("DocumentTemplates", mock.Anything, sirius.CaseType("lpa")).
 				Return([]sirius.DocumentTemplateData{}, nil)
-			client.
-				On("FeatureToggles", mock.Anything).
-				Return(sirius.FeatureToggles{}, nil)
 
 			template := &mockTemplate{}
 			template.
@@ -1230,9 +1183,6 @@ func TestGetAttorneyCount(t *testing.T) {
 	client.
 		On("DocumentTemplates", mock.Anything, sirius.CaseType("lpa")).
 		Return(documentTemplates, nil)
-	client.
-		On("FeatureToggles", mock.Anything).
-		Return(sirius.FeatureToggles{}, nil)
 
 	template := &mockTemplate{}
 	templateData := updateDocumentData{
