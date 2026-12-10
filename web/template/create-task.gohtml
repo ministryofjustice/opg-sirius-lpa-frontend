@@ -15,18 +15,14 @@
 
     <form class="form" method="POST"
           hx-post="{{ prefix (printf "/create-task?id=%d&entity=%s%s" .CaseID .EntityType .CaseUIDs) }}"
-          hx-target=".action-panel__content"
+          hx-target="closest [data-action-panel-form]"
           hx-swap="innerHTML">
 
       {{ template "form-content" . }}
 
       <div class="govuk-button-group">
         <button class="govuk-button" data-module="govuk-button" type="submit">Save and exit</button>
-        <a class="govuk-link govuk-link--no-visited-state"
-           href=""
-           hx-get="{{ prefix (printf "/action-panel?donorId=%d&entity=%s%s" .DonorID .EntityType .CaseUIDs) }}"
-           hx-target=".action-panel__content"
-           hx-swap="innerHTML">Cancel</a>
+        <button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
       </div>
     </form>
   </div>

@@ -15,6 +15,7 @@ type ActionPanelClient interface {
 
 type ActionPanelData struct {
 	XSRFToken          string
+	IsPartial          bool
 	ActionPanelButtons []ActionPanelButton
 }
 
@@ -26,7 +27,10 @@ func ActionPanel(client ActionPanelClient, tmpl template.Template) Handler {
 		}
 
 		ctx := getContext(r)
-		data := ActionPanelData{XSRFToken: ctx.XSRFToken}
+		data := ActionPanelData{
+			XSRFToken: ctx.XSRFToken,
+			IsPartial: ctx.IsPartial,
+		}
 
 		pageVars, err := GetPageValues(client, r, false)
 		if err != nil {
@@ -46,12 +50,35 @@ func ActionPanel(client ActionPanelClient, tmpl template.Template) Handler {
 	}
 }
 
+const (
+	ActionPanelTabTimeline = "timeline"
+	ActionPanelTabWorkflow = "workflow"
+)
+
+var actionPanelWorkflowLabels = map[string]bool{
+	"Allocate Case":       true,
+	"Assign task":         true,
+	"Create relationship": true,
+	"Delete relationship": true,
+	"Edit dates":          true,
+	"Link record":         true,
+	"MI reporting":        true,
+	"Unlink record":       true,
+}
+
 type ActionPanelButton struct {
 	Label    string
 	URL      string
 	IconName string
 	Disabled bool
 	Hidden   bool
+}
+
+func (b ActionPanelButton) Tab() string {
+	if actionPanelWorkflowLabels[b.Label] {
+		return ActionPanelTabWorkflow
+	}
+	return ActionPanelTabTimeline
 }
 
 func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids string, hasDrafts bool, hasReferences bool, hasLinks bool, taskIDs []int, userPermissions sirius.Permissions) []ActionPanelButton {
@@ -130,20 +157,6 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 
 	return []ActionPanelButton{
 		{
-			Label:    "Create warning",
-			URL:      warningUrl,
-			IconName: "aw-create-warning",
-			Disabled: false,
-			Hidden:   !userPermissions.Includes("v1-warnings", "POST"),
-		},
-		{
-			Label:    "Create event",
-			URL:      eventUrl,
-			IconName: "aw-new-event",
-			Disabled: false,
-			Hidden:   !userPermissions.Includes("v1-notes", "POST"),
-		},
-		{
 			Label:    "Add complaint",
 			URL:      complaintUrl,
 			IconName: "aw-log-complaint",
@@ -151,18 +164,11 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 			Hidden:   !userPermissions.Includes("v1-warnings", "POST"),
 		},
 		{
-			Label:    "Create document",
-			URL:      createDocumentUrl,
-			IconName: "aw-new-template",
+			Label:    "Add investigation",
+			URL:      createInvestigationUrl,
+			IconName: "icon-investigation",
 			Disabled: len(selectedCases) != 1,
-			Hidden:   !userPermissions.Includes("v1-lpas-documents-draft", "POST"),
-		},
-		{
-			Label:    "Retrieve draft",
-			URL:      editDocumentUrl,
-			IconName: "aw-new-template",
-			Disabled: len(selectedCases) != 1 || !hasDrafts,
-			Hidden:   !userPermissions.Includes("v1-lpas-documents-draft", "POST"),
+			Hidden:   !userPermissions.Includes("v1-lpas-investigations", "POST"),
 		},
 		{
 			Label:    "Change status",
@@ -172,25 +178,11 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 			Hidden:   !userPermissions.Includes("v1-lpas", "PUT"),
 		},
 		{
-			Label:    "Fees",
-			URL:      paymentsUrl,
-			IconName: "aw-fees",
+			Label:    "Create document",
+			URL:      createDocumentUrl,
+			IconName: "aw-new-template",
 			Disabled: len(selectedCases) != 1,
-			Hidden:   !userPermissions.Includes("v1-payments", "GET"),
-		},
-		{
-			Label:    "New task",
-			URL:      newTaskUrl,
-			IconName: "aw-new-task",
-			Disabled: len(selectedCases) != 1,
-			Hidden:   !userPermissions.Includes("v1-cases-tasks-post", "POST"),
-		},
-		{
-			Label:    "Assign task",
-			URL:      assignTaskUrl,
-			IconName: "aw-assign-task",
-			Disabled: len(selectedCases) != 1 || len(taskIDs) == 0,
-			Hidden:   !userPermissions.Includes("v1-cases-tasks-post", "POST"),
+			Hidden:   !userPermissions.Includes("v1-lpas-documents-draft", "POST"),
 		},
 		{
 			Label:    "Create donor",
@@ -198,62 +190,6 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 			IconName: "aw-create-person",
 			Disabled: false,
 			Hidden:   !userPermissions.Includes("v1-donors", "POST"),
-		},
-		{
-			Label:    "Edit donor",
-			URL:      editDonorUrl,
-			IconName: "aw-edit-person",
-			Disabled: false,
-			Hidden:   !userPermissions.Includes("v1-donors", "PUT"),
-		},
-		{
-			Label:    "Edit dates",
-			URL:      editDatesUrl,
-			IconName: "calendar-open",
-			Disabled: len(selectedCases) != 1,
-			Hidden:   !userPermissions.Includes("v1-lpas", "PUT"),
-		},
-		{
-			Label:    "MI reporting",
-			URL:      miReportingUrl,
-			IconName: "aw-mi",
-			Disabled: false,
-			Hidden:   !userPermissions.Includes("reporting", "GET"),
-		},
-		{
-			Label:    "Allocate Case",
-			URL:      allocateCasesUrl,
-			IconName: "aw-allocate-case",
-			Disabled: len(selectedCases) == 0,
-			Hidden:   !userPermissions.Includes("v1-users-updateusercases", "PUT"),
-		},
-		{
-			Label:    "Link record",
-			URL:      linkPersonUrl,
-			IconName: "aw-link",
-			Disabled: donorId == 0,
-			Hidden:   !userPermissions.Includes("v1-person-links", "POST"),
-		},
-		{
-			Label:    "Unlink record",
-			URL:      unlinkPersonUrl,
-			IconName: "aw-unlink",
-			Disabled: donorId == 0 || !hasLinks,
-			Hidden:   !userPermissions.Includes("v1-person-links", "PATCH"),
-		},
-		{
-			Label:    "Delete relationship",
-			URL:      deleteRelationshipUrl,
-			IconName: "icon-minus",
-			Disabled: !hasReferences,
-			Hidden:   !userPermissions.Includes("v1-person-references", "DELETE"),
-		},
-		{
-			Label:    "Create relationship",
-			URL:      createRelationshipUrl,
-			IconName: "aw-relationship",
-			Disabled: false,
-			Hidden:   !userPermissions.Includes("v1-persons-references", "POST"),
 		},
 		{
 			Label:    "Create epa case",
@@ -270,6 +206,13 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 			Hidden:   !userPermissions.Includes("v1-donors-lpas", "POST"),
 		},
 		{
+			Label:    "Create warning",
+			URL:      warningUrl,
+			IconName: "aw-create-warning",
+			Disabled: false,
+			Hidden:   !userPermissions.Includes("v1-warnings", "POST"),
+		},
+		{
 			Label:    "Edit case",
 			URL:      editCaseUrl,
 			IconName: "aw-edit-case",
@@ -277,11 +220,95 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 			Hidden:   !userPermissions.Includes("v1-lpas", "PUT"),
 		},
 		{
-			Label:    "Add investigation",
-			URL:      createInvestigationUrl,
-			IconName: "icon-investigation",
+			Label:    "Edit donor",
+			URL:      editDonorUrl,
+			IconName: "aw-edit-person",
+			Disabled: false,
+			Hidden:   !userPermissions.Includes("v1-donors", "PUT"),
+		},
+		{
+			Label:    "Fees",
+			URL:      paymentsUrl,
+			IconName: "aw-fees",
 			Disabled: len(selectedCases) != 1,
-			Hidden:   !userPermissions.Includes("v1-lpas-investigations", "POST"),
+			Hidden:   !userPermissions.Includes("v1-payments", "GET"),
+		},
+		{
+			Label:    "New event",
+			URL:      eventUrl,
+			IconName: "aw-new-event",
+			Disabled: false,
+			Hidden:   !userPermissions.Includes("v1-notes", "POST"),
+		},
+		{
+			Label:    "New task",
+			URL:      newTaskUrl,
+			IconName: "aw-new-task",
+			Disabled: len(selectedCases) != 1,
+			Hidden:   !userPermissions.Includes("v1-cases-tasks-post", "POST"),
+		},
+		{
+			Label:    "Retrieve draft",
+			URL:      editDocumentUrl,
+			IconName: "aw-new-template",
+			Disabled: len(selectedCases) != 1 || !hasDrafts,
+			Hidden:   !userPermissions.Includes("v1-lpas-documents-draft", "POST"),
+		},
+		{
+			Label:    "Allocate Case",
+			URL:      allocateCasesUrl,
+			IconName: "aw-allocate-case",
+			Disabled: len(selectedCases) == 0,
+			Hidden:   !userPermissions.Includes("v1-users-updateusercases", "PUT"),
+		},
+		{
+			Label:    "Assign task",
+			URL:      assignTaskUrl,
+			IconName: "aw-assign-task",
+			Disabled: len(selectedCases) != 1 || len(taskIDs) == 0,
+			Hidden:   !userPermissions.Includes("v1-cases-tasks-post", "POST"),
+		},
+		{
+			Label:    "Create relationship",
+			URL:      createRelationshipUrl,
+			IconName: "aw-relationship",
+			Disabled: false,
+			Hidden:   !userPermissions.Includes("v1-persons-references", "POST"),
+		},
+		{
+			Label:    "Delete relationship",
+			URL:      deleteRelationshipUrl,
+			IconName: "icon-minus",
+			Disabled: !hasReferences,
+			Hidden:   !userPermissions.Includes("v1-person-references", "DELETE"),
+		},
+		{
+			Label:    "Edit dates",
+			URL:      editDatesUrl,
+			IconName: "calendar-open",
+			Disabled: len(selectedCases) != 1,
+			Hidden:   !userPermissions.Includes("v1-lpas", "PUT"),
+		},
+		{
+			Label:    "Link record",
+			URL:      linkPersonUrl,
+			IconName: "aw-link",
+			Disabled: donorId == 0,
+			Hidden:   !userPermissions.Includes("v1-person-links", "POST"),
+		},
+		{
+			Label:    "MI reporting",
+			URL:      miReportingUrl,
+			IconName: "aw-mi",
+			Disabled: false,
+			Hidden:   !userPermissions.Includes("reporting", "GET"),
+		},
+		{
+			Label:    "Unlink record",
+			URL:      unlinkPersonUrl,
+			IconName: "aw-unlink",
+			Disabled: donorId == 0 || !hasLinks,
+			Hidden:   !userPermissions.Includes("v1-person-links", "PATCH"),
 		},
 	}
 }

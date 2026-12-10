@@ -162,6 +162,92 @@ describe("Action Panel", () => {
     cy.get("#actions-content").should("not.be.visible");
   });
 
+  it("shows the timeline tab by default and switches to workflow", () => {
+    cy.get("#action-panel-tab-timeline").should(
+      "have.attr",
+      "aria-selected",
+      "true",
+    );
+    cy.get("#action-panel-pane-timeline").should("be.visible");
+    cy.get("#action-panel-pane-workflow").should("not.be.visible");
+    cy.get("#action-panel-pane-timeline").contains("Create warning");
+    cy.get("#action-panel-pane-workflow").contains("Link record");
+
+    cy.get("#action-panel-tab-workflow").click();
+    cy.get("#action-panel-tab-workflow").should(
+      "have.attr",
+      "aria-selected",
+      "true",
+    );
+    cy.get("#action-panel-pane-workflow").should("be.visible");
+    cy.get("#action-panel-pane-timeline").should("not.be.visible");
+  });
+
+  it("supports arrow key navigation between tabs", () => {
+    cy.get("#action-panel-tab-timeline")
+      .focus()
+      .trigger("keydown", { key: "ArrowRight" });
+    cy.get("#action-panel-tab-workflow")
+      .should("have.focus")
+      .and("have.attr", "aria-selected", "true");
+    cy.focused().trigger("keydown", { key: "ArrowLeft" });
+    cy.get("#action-panel-tab-timeline")
+      .should("have.focus")
+      .and("have.attr", "aria-selected", "true");
+  });
+
+  it("shows the form label and a back arrow when a form is open, and goes back to the buttons", () => {
+    cy.get("button#action-panel-button-create-warning").click();
+    cy.get("#action-panel-timeline-form .action-panel__form").should("exist");
+    cy.get("#action-panel-pane-timeline [data-action-panel-heading]").should(
+      "have.text",
+      "Create warning",
+    );
+    cy.get("#action-panel-timeline-buttons").should("not.be.visible");
+
+    cy.get(
+      "#action-panel-pane-timeline .action-panel__back[data-action-panel-back]",
+    )
+      .should("be.visible")
+      .click();
+    cy.get("#action-panel-timeline-form").should("be.empty");
+    cy.get("#action-panel-timeline-buttons").should("be.visible");
+    cy.get("#action-panel-pane-timeline [data-action-panel-heading]").should(
+      "have.text",
+      "Timeline",
+    );
+  });
+
+  it("keeps an open form in each tab when switching between tabs", () => {
+    cy.get("button#action-panel-button-create-warning").click();
+    cy.get("#action-panel-timeline-form .action-panel__form").should("exist");
+
+    cy.get("#action-panel-tab-workflow").click();
+    cy.get("button#action-panel-button-link-record").click();
+    cy.get("#action-panel-workflow-form .action-panel__form").should("exist");
+
+    cy.get("#action-panel-tab-timeline").click();
+    cy.get("#action-panel-timeline-form .action-panel__form")
+      .should("be.visible")
+      .contains("Create Warning");
+
+    cy.get("#action-panel-tab-workflow").click();
+    cy.get("#action-panel-workflow-form .action-panel__form")
+      .should("be.visible")
+      .contains("Link record");
+  });
+
+  it("remembers the active tab across page loads", () => {
+    cy.get("#action-panel-tab-workflow").click();
+    cy.reload();
+    cy.get("#action-panel-tab-workflow").should(
+      "have.attr",
+      "aria-selected",
+      "true",
+    );
+    cy.get("#action-panel-pane-workflow").should("be.visible");
+  });
+
   it("does not display any buttons on the action panel without permissions", () => {
     cy.addMock("/lpa-api/v1/permissions", "GET", {
       status: 200,
@@ -200,7 +286,7 @@ describe("Action Panel", () => {
     cy.contains("Create donor").should("not.be.visible");
     cy.contains("Create epa case").should("not.be.visible");
     cy.contains("Create lpa case").should("not.be.visible");
-    cy.contains("Create event").should("not.be.visible");
+    cy.contains("New event").should("not.be.visible");
     cy.contains("Create relationship").should("not.be.visible");
     cy.contains("Create warning").should("not.be.visible");
     cy.contains("Delete relationship").should("not.be.visible");
@@ -219,18 +305,18 @@ describe("Action Panel", () => {
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Create warning");
 
-    cy.get("a#action-panel-button-create-warning").click();
+    cy.get("button#action-panel-button-create-warning").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Create Warning");
   });
 
   it("displays the event button on the action panel", () => {
     cy.get("#actions-content").should("be.visible");
-    cy.get("#actions-content").contains("Create event");
+    cy.get("#actions-content").contains("New event");
 
-    cy.get("a#action-panel-button-create-event").click();
+    cy.get("button#action-panel-button-new-event").click();
     cy.get(".action-panel__form").should("exist");
-    cy.get(".action-panel__form").contains("Create Event");
+    cy.get(".action-panel__form").contains("New Event");
   });
 
   it("displays the complaint button on the action panel", () => {
@@ -239,7 +325,7 @@ describe("Action Panel", () => {
 
     cy.addMock("/lpa-api/v1/cases/34", "GET", { status: 200, body: {} });
 
-    cy.get("a#action-panel-button-add-complaint").click();
+    cy.get("button#action-panel-button-add-complaint").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Add Complaint");
   });
@@ -250,7 +336,7 @@ describe("Action Panel", () => {
 
     cy.addMock("/lpa-api/v1/cases/34", "GET", { status: 200, body: {} });
 
-    cy.get("a#action-panel-button-new-task").click();
+    cy.get("button#action-panel-button-new-task").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Create Task");
   });
@@ -278,7 +364,7 @@ describe("Action Panel", () => {
       },
     });
 
-    cy.get("a#action-panel-button-create-document").click();
+    cy.get("button#action-panel-button-create-document").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Select a document template");
   });
@@ -320,7 +406,7 @@ describe("Action Panel", () => {
       },
     });
 
-    cy.get("a#action-panel-button-retrieve-draft").click();
+    cy.get("button#action-panel-button-retrieve-draft").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Edit draft document");
   });
@@ -338,7 +424,7 @@ describe("Action Panel", () => {
       body: ["Cancelled", "Withdrawn"],
     });
 
-    cy.get("a#action-panel-button-change-status").click();
+    cy.get("button#action-panel-button-change-status").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Change Status");
   });
@@ -375,7 +461,7 @@ describe("Action Panel", () => {
       body: [],
     });
 
-    cy.get("a#action-panel-button-fees").click();
+    cy.get("button#action-panel-button-fees").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Fee details");
 
@@ -397,7 +483,7 @@ describe("Action Panel", () => {
 
     cy.addMock("/lpa-api/v1/cases/34", "GET", { status: 200, body: {} });
 
-    cy.get("a#action-panel-button-create-donor").click();
+    cy.get("button#action-panel-button-create-donor").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Create Donor");
   });
@@ -408,23 +494,25 @@ describe("Action Panel", () => {
 
     cy.addMock("/lpa-api/v1/cases/34", "GET", { status: 200, body: {} });
 
-    cy.get("a#action-panel-button-edit-donor").click();
+    cy.get("button#action-panel-button-edit-donor").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Edit Donor");
   });
 
   it("displays the allocate case button on the action panel", () => {
+    cy.get("#action-panel-tab-workflow").click();
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Allocate Case");
 
     cy.addMock("/lpa-api/v1/cases/34", "GET", { status: 200, body: {} });
 
-    cy.get("a#action-panel-button-allocate-case").click();
+    cy.get("button#action-panel-button-allocate-case").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Allocate Case");
   });
 
   it("displays the edit dates button on the action panel", () => {
+    cy.get("#action-panel-tab-workflow").click();
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Edit dates");
 
@@ -437,12 +525,13 @@ describe("Action Panel", () => {
       },
     });
 
-    cy.get("a#action-panel-button-edit-dates").click();
+    cy.get("button#action-panel-button-edit-dates").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Edit Dates");
   });
 
   it("displays the MI reporting button on the action panel", () => {
+    cy.get("#action-panel-tab-workflow").click();
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("MI reporting");
 
@@ -451,34 +540,37 @@ describe("Action Panel", () => {
       body: {},
     });
 
-    cy.get("a#action-panel-button-mi-reporting").click();
+    cy.get("button#action-panel-button-mi-reporting").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("MI Reporting");
   });
 
   it("displays the create relationship button on the action panel", () => {
+    cy.get("#action-panel-tab-workflow").click();
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Create relationship");
 
-    cy.get("a#action-panel-button-create-relationship").click();
+    cy.get("button#action-panel-button-create-relationship").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Create Relationship");
   });
 
   it("displays the link record button on the action panel", () => {
+    cy.get("#action-panel-tab-workflow").click();
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Link record");
 
-    cy.get("a#action-panel-button-link-record").click();
+    cy.get("button#action-panel-button-link-record").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Link record");
   });
 
   it("displays the delete relationship button on the action panel", () => {
+    cy.get("#action-panel-tab-workflow").click();
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Delete relationship");
 
-    cy.get("a#action-panel-button-delete-relationship").click();
+    cy.get("button#action-panel-button-delete-relationship").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Delete Relationship");
   });
@@ -498,7 +590,7 @@ describe("Action Panel", () => {
       },
     });
 
-    cy.get("a#action-panel-button-add-investigation").click();
+    cy.get("button#action-panel-button-add-investigation").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Create Investigation");
   });
@@ -545,7 +637,7 @@ describe("Action Panel", () => {
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Create epa case");
 
-    cy.get("a#action-panel-button-create-epa-case").click();
+    cy.get("button#action-panel-button-create-epa-case").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Create an EPA");
 
@@ -591,7 +683,7 @@ describe("Action Panel", () => {
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Create lpa case");
 
-    cy.get("a#action-panel-button-create-lpa-case").click();
+    cy.get("button#action-panel-button-create-lpa-case").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Create an LPA");
   });
@@ -637,12 +729,13 @@ describe("Action Panel", () => {
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Edit case");
 
-    cy.get("a#action-panel-button-edit-case").click();
+    cy.get("button#action-panel-button-edit-case").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Edit EPA");
   });
 
   it("displays the assign task button on the action panel", () => {
+    cy.get("#action-panel-tab-workflow").click();
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Assign task");
 
@@ -660,7 +753,7 @@ describe("Action Panel", () => {
       body: [{ id: 23, displayName: "Cool Team" }],
     });
 
-    cy.get("a#action-panel-button-assign-task").click();
+    cy.get("button#action-panel-button-assign-task").click();
     cy.get(".action-panel__form").should("exist");
     cy.get(".action-panel__form").contains("Assign Task");
   });
@@ -671,7 +764,7 @@ describe("Action Panel", () => {
 
     cy.get("html").should("have.class", "app-!-html-class--large-font");
     cy.get(".action-panel__button").should("not.be.visible");
-    cy.get("a#action-panel-button-create-warning")
+    cy.get("button#action-panel-button-create-warning")
       .should("be.visible")
       .and("contain", "Create warning");
   });

@@ -4,7 +4,7 @@ describe("Create an event", () => {
   });
 
   it("creates an event", () => {
-    cy.contains("Create Event");
+    cy.contains("New Event");
     cy.contains("LPA 7000-0000-0000");
     cy.get(".moj-alert").should("not.exist");
     cy.get("#f-type").select("Application processing");

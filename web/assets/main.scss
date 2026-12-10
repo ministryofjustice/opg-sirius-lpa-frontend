@@ -20,6 +20,7 @@ $govuk-assets-path: "../assets/";
 @import "node_modules/opg-sirius-search-ui/src/search";
 @import "./dark.scss";
 @import "./accessible.scss";
+@import "./action-panel-tabs.scss";
 @import "./wysiwyg.scss";
 @import "./pdf-viewer.scss";
 @import "./calendar.scss";
@@ -728,7 +729,7 @@ $app-case-page-action-panel-height: calc(
   grid-template-columns: repeat(4, 1fr);
   margin: 11px;
   row-gap: 1.3rem;
-  a {
+  button {
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -739,12 +740,19 @@ $app-case-page-action-panel-height: calc(
     cursor: pointer;
     font-weight: 700;
     font-size: 0.75rem;
+    background: none;
+    border: none;
+    padding: 0;
+
     &.disabled {
       pointer-events: none;
       opacity: 0.4;
     }
     &.hidden {
       display: none;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--govuk-focus-colour);
     }
   }
 }
@@ -1412,4 +1420,24 @@ $app-case-page-action-panel-height: calc(
       margin-bottom: 0;
     }
   }
+}
+
+.app-link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #0066cc;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: #004499;
+  }
+}
+
+.app-link-back-button {
+  background: none;
+  border: none;
+  cursor: pointer;
 }

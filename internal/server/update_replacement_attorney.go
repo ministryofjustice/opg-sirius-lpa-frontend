@@ -100,7 +100,7 @@ func UpdateReplacementAttorney(client UpdateReplacementAttorneyClient, tmpl temp
 
 				if ctx.IsPartial {
 					data.HtmxRedirect = redirect
-					data.HtmxSwap = "innerHTML scroll:.action-panel__content:top"
+					data.HtmxSwap = "innerHTML scroll:top"
 					return tmpl(w, data)
 				}
 				return RedirectError(redirect)

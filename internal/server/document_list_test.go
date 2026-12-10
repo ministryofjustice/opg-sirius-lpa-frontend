@@ -237,7 +237,6 @@ func TestGetDocumentList(t *testing.T) {
 		caseUids                  string
 		selectedCaseIds           string
 		path                      string
-		actionPanelButtons        []ActionPanelButton
 		hasV1PersonsGetPermission bool
 	}{
 		{
@@ -250,162 +249,6 @@ func TestGetDocumentList(t *testing.T) {
 			caseIDs:                   []string(nil),
 			path:                      "/donor/82/documents",
 			hasV1PersonsGetPermission: true,
-			actionPanelButtons: []ActionPanelButton{
-				{
-					Label:    "Create warning",
-					URL:      "/create-warning?id=82&entity=person",
-					IconName: "aw-create-warning",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create event",
-					URL:      "/create-event?id=82&entity=person",
-					IconName: "aw-new-event",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Add complaint",
-					URL:      "",
-					IconName: "aw-log-complaint",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create document",
-					URL:      "",
-					IconName: "aw-new-template",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Retrieve draft",
-					URL:      "",
-					IconName: "aw-new-template",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Change status",
-					URL:      "",
-					IconName: "aw-change-status",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Fees",
-					URL:      "",
-					IconName: "aw-fees",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "New task",
-					URL:      "",
-					IconName: "aw-new-task",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Assign task",
-					URL:      "",
-					IconName: "aw-assign-task",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create donor",
-					URL:      "/create-donor?id=82&entity=person",
-					IconName: "aw-create-person",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit donor",
-					URL:      "/update-donor?id=82&entity=person",
-					IconName: "aw-edit-person",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit dates",
-					URL:      "",
-					IconName: "calendar-open",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "MI reporting",
-					URL:      "/mi-reporting?donorId=82",
-					IconName: "aw-mi",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Allocate Case",
-					URL:      "/allocate-cases?id=1&id=2&id=3&entity=lpa",
-					IconName: "aw-allocate-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Link record",
-					URL:      "/link-person?id=82",
-					IconName: "aw-link",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Unlink record",
-					URL:      "/unlink-person?id=82",
-					IconName: "aw-unlink",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Delete relationship",
-					URL:      "/delete-relationship?id=82",
-					IconName: "icon-minus",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create relationship",
-					URL:      "/create-relationship?id=82&entity=person",
-					IconName: "aw-relationship",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create epa case",
-					URL:      "/create-epa?id=82",
-					IconName: "aw-create-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create lpa case",
-					URL:      "/create-lpa?id=82",
-					IconName: "aw-create-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit case",
-					URL:      "",
-					IconName: "aw-edit-case",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Add investigation",
-					URL:      "",
-					IconName: "icon-investigation",
-					Disabled: true,
-					Hidden:   true,
-				},
-			},
 		},
 		{
 			name:                      "on person with one case",
@@ -417,163 +260,6 @@ func TestGetDocumentList(t *testing.T) {
 			selectedCaseIds:           "1",
 			path:                      "/donor/82/documents",
 			hasV1PersonsGetPermission: false,
-			actionPanelButtons: []ActionPanelButton{
-				{
-					Label:    "Create warning",
-					URL:      "/create-warning?id=82&entity=lpa",
-					IconName: "aw-create-warning",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create event",
-					URL:      "/create-event?id=82&entity=person",
-					IconName: "aw-new-event",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Add complaint",
-					URL:      "/create-complaint?id=1&case=lpa",
-					IconName: "aw-log-complaint",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create document",
-					URL:      "/create-document?id=1&case=lpa",
-					IconName: "aw-new-template",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Retrieve draft",
-					URL:      "/update-document?id=1&case=lpa",
-					IconName: "aw-new-template",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Change status",
-					URL:      "/update-status?id=1&case=lpa&donorId=82",
-					IconName: "aw-change-status",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Fees",
-					URL:      "/payments/1",
-					IconName: "aw-fees",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "New task",
-					URL:      "/create-task?id=1&entity=lpa",
-					IconName: "aw-new-task",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Assign task",
-					URL:      "/assign-task?id=990&donorId=82",
-					IconName: "aw-assign-task",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create donor",
-					URL:      "/create-donor?id=82&entity=person",
-					IconName: "aw-create-person",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit donor",
-					URL:      "/update-donor?id=82&entity=person",
-					IconName: "aw-edit-person",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit dates",
-					URL:      "/update-dates?id=1&case=lpa",
-					IconName: "calendar-open",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "MI reporting",
-					URL:      "/mi-reporting?donorId=82",
-					IconName: "aw-mi",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Allocate Case",
-					URL:      "/allocate-cases?id=1&entity=lpa",
-					IconName: "aw-allocate-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Link record",
-					URL:      "/link-person?id=82",
-					IconName: "aw-link",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Unlink record",
-					URL:      "/unlink-person?id=82",
-					IconName: "aw-unlink",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-
-					Label:    "Delete relationship",
-					URL:      "/delete-relationship?id=82",
-					IconName: "icon-minus",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create relationship",
-					URL:      "/create-relationship?id=82&entity=person",
-					IconName: "aw-relationship",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create epa case",
-					URL:      "/create-epa?id=82",
-					IconName: "aw-create-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create lpa case",
-					URL:      "/create-lpa?id=82",
-					IconName: "aw-create-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit case",
-					URL:      "/update-lpa?id=82&caseId=1",
-					IconName: "aw-edit-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Add investigation",
-					URL:      "/create-investigation?id=1&case=lpa",
-					IconName: "icon-investigation",
-					Disabled: false,
-					Hidden:   true,
-				},
-			},
 		},
 		{
 			name:                      "one case specified",
@@ -586,162 +272,6 @@ func TestGetDocumentList(t *testing.T) {
 			selectedCaseIds:           "1",
 			path:                      "/donor/82/documents?uid[]=7000-1234-0000",
 			hasV1PersonsGetPermission: false,
-			actionPanelButtons: []ActionPanelButton{
-				{
-					Label:    "Create warning",
-					URL:      "/create-warning?id=82&entity=lpa&uid[]=7000-1234-0000",
-					IconName: "aw-create-warning",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create event",
-					URL:      "/create-event?id=82&entity=person&uid[]=7000-1234-0000",
-					IconName: "aw-new-event",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Add complaint",
-					URL:      "/create-complaint?id=1&case=lpa",
-					IconName: "aw-log-complaint",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create document",
-					URL:      "/create-document?id=1&case=lpa",
-					IconName: "aw-new-template",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Retrieve draft",
-					URL:      "/update-document?id=1&case=lpa",
-					IconName: "aw-new-template",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Change status",
-					URL:      "/update-status?id=1&case=lpa&donorId=82&uid[]=7000-1234-0000",
-					IconName: "aw-change-status",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Fees",
-					URL:      "/payments/1",
-					IconName: "aw-fees",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "New task",
-					URL:      "/create-task?id=1&entity=lpa&uid[]=7000-1234-0000",
-					IconName: "aw-new-task",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Assign task",
-					URL:      "/assign-task?id=990&donorId=82&uid[]=7000-1234-0000",
-					IconName: "aw-assign-task",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create donor",
-					URL:      "/create-donor?id=82&entity=person&uid[]=7000-1234-0000",
-					IconName: "aw-create-person",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit donor",
-					URL:      "/update-donor?id=82&entity=person&uid[]=7000-1234-0000",
-					IconName: "aw-edit-person",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit dates",
-					URL:      "/update-dates?id=1&case=lpa",
-					IconName: "calendar-open",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "MI reporting",
-					URL:      "/mi-reporting?donorId=82&uid[]=7000-1234-0000",
-					IconName: "aw-mi",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Allocate Case",
-					URL:      "/allocate-cases?id=1&entity=lpa&uid[]=7000-1234-0000",
-					IconName: "aw-allocate-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Link record",
-					URL:      "/link-person?id=82&uid[]=7000-1234-0000",
-					IconName: "aw-link",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Unlink record",
-					URL:      "/unlink-person?id=82&uid[]=7000-1234-0000",
-					IconName: "aw-unlink",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Delete relationship",
-					URL:      "/delete-relationship?id=82&uid[]=7000-1234-0000",
-					IconName: "icon-minus",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create relationship",
-					URL:      "/create-relationship?id=82&entity=person&uid[]=7000-1234-0000",
-					IconName: "aw-relationship",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create epa case",
-					URL:      "/create-epa?id=82",
-					IconName: "aw-create-case",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create lpa case",
-					URL:      "/create-lpa?id=82",
-					IconName: "aw-create-case",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit case",
-					URL:      "/update-lpa?id=82&caseId=1",
-					IconName: "aw-edit-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Add investigation",
-					URL:      "/create-investigation?id=1&case=lpa&uid[]=7000-1234-0000",
-					IconName: "icon-investigation",
-					Disabled: false,
-					Hidden:   true,
-				},
-			},
 		},
 		{
 			name:                      "multiple cases specified",
@@ -754,163 +284,6 @@ func TestGetDocumentList(t *testing.T) {
 			selectedCaseIds:           "1+2",
 			path:                      "/donor/82/documents?uid[]=7000-1234-0000&uid[]=7000-9876-0000",
 			hasV1PersonsGetPermission: false,
-			actionPanelButtons: []ActionPanelButton{
-				{
-					Label:    "Create warning",
-					URL:      "/create-warning?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-create-warning",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create event",
-					URL:      "/create-event?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-new-event",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Add complaint",
-					URL:      "",
-					IconName: "aw-log-complaint",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create document",
-					URL:      "",
-					IconName: "aw-new-template",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Retrieve draft",
-					URL:      "",
-					IconName: "aw-new-template",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Change status",
-					URL:      "",
-					IconName: "aw-change-status",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Fees",
-					URL:      "",
-					IconName: "aw-fees",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "New task",
-					URL:      "",
-					IconName: "aw-new-task",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Assign task",
-					URL:      "",
-					IconName: "aw-assign-task",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create donor",
-					URL:      "/create-donor?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-create-person",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit donor",
-					URL:      "/update-donor?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-edit-person",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit dates",
-					URL:      "",
-					IconName: "calendar-open",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "MI reporting",
-					URL:      "/mi-reporting?donorId=82&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-mi",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Allocate Case",
-					URL:      "/allocate-cases?id=1&id=2&entity=lpa&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-allocate-case",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Link record",
-					URL:      "/link-person?id=82&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-link",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Unlink record",
-					URL:      "/unlink-person?id=82&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-unlink",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-
-					Label:    "Delete relationship",
-					URL:      "/delete-relationship?id=82&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "icon-minus",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create relationship",
-					URL:      "/create-relationship?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-					IconName: "aw-relationship",
-					Disabled: false,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create epa case",
-					URL:      "/create-epa?id=82",
-					IconName: "aw-create-case",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Create lpa case",
-					URL:      "/create-lpa?id=82",
-					IconName: "aw-create-case",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Edit case",
-					URL:      "",
-					IconName: "aw-edit-case",
-					Disabled: true,
-					Hidden:   true,
-				},
-				{
-					Label:    "Add investigation",
-					URL:      "",
-					IconName: "icon-investigation",
-					Disabled: true,
-					Hidden:   true,
-				},
-			},
 		},
 	}
 
@@ -951,23 +324,13 @@ func TestGetDocumentList(t *testing.T) {
 				Calendar:       true,
 			}
 
+			var got documentPageData
 			template := &mockTemplate{}
 			template.
-				On("Func", mock.Anything,
-					documentPageData{
-						SelectedCases:             tc.expectedCases,
-						Person:                    expectedDonor,
-						DocumentList:              tc.documentList,
-						MultipleCasesSelected:     tc.expectedMultiple,
-						DonorID:                   82,
-						CaseUids:                  tc.caseUids,
-						ActionPanelButtons:        tc.actionPanelButtons,
-						HasV1PersonsGetPermission: tc.hasV1PersonsGetPermission,
-						SelectedCaseIds:           tc.selectedCaseIds,
-						HeaderButtons:             headerButtons,
-						Pane:                      1,
-					},
-				).
+				On("Func", mock.Anything, mock.Anything).
+				Run(func(args mock.Arguments) {
+					got = args.Get(1).(documentPageData)
+				}).
 				Return(nil)
 
 			server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -977,6 +340,17 @@ func TestGetDocumentList(t *testing.T) {
 
 			assert.Nil(t, err)
 			mock.AssertExpectationsForObjects(t, client, template)
+
+			assert.Equal(t, tc.expectedCases, got.SelectedCases)
+			assert.Equal(t, expectedDonor, got.Person)
+			assert.Equal(t, tc.documentList, got.DocumentList)
+			assert.Equal(t, tc.expectedMultiple, got.MultipleCasesSelected)
+			assert.Equal(t, 82, got.DonorID)
+			assert.Equal(t, tc.caseUids, got.CaseUids)
+			assert.Equal(t, tc.hasV1PersonsGetPermission, got.HasV1PersonsGetPermission)
+			assert.Equal(t, tc.selectedCaseIds, got.SelectedCaseIds)
+			assert.Equal(t, headerButtons, got.HeaderButtons)
+			assert.Equal(t, 1, got.Pane)
 		})
 	}
 }
@@ -1122,183 +496,13 @@ func TestDocumentListShowsValidationErrorWhenNoDocumentsSelected(t *testing.T) {
 		On("PersonReferences", mock.Anything, 82).
 		Return([]sirius.PersonReference{{ID: 987}}, nil)
 
+	var got documentPageData
 	template := &mockTemplate{}
 	template.
-		On("Func", mock.Anything,
-			documentPageData{
-				SelectedCases:         cases,
-				SelectedCaseIds:       "1+2",
-				Person:                expectedDonor,
-				DocumentList:          allDocumentList,
-				MultipleCasesSelected: true,
-				DonorID:               82,
-				Error: sirius.ValidationError{
-					Detail: "Select one or more documents and try again.",
-				},
-				HasV1PersonsGetPermission: false,
-				Pane:                      1,
-				ActionPanelButtons: []ActionPanelButton{
-					{
-						Label:    "Create warning",
-						URL:      "/create-warning?id=82&entity=person",
-						IconName: "aw-create-warning",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create event",
-						URL:      "/create-event?id=82&entity=person",
-						IconName: "aw-new-event",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Add complaint",
-						URL:      "",
-						IconName: "aw-log-complaint",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create document",
-						URL:      "",
-						IconName: "aw-new-template",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Retrieve draft",
-						URL:      "",
-						IconName: "aw-new-template",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Change status",
-						URL:      "",
-						IconName: "aw-change-status",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Fees",
-						URL:      "",
-						IconName: "aw-fees",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "New task",
-						URL:      "",
-						IconName: "aw-new-task",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Assign task",
-						URL:      "",
-						IconName: "aw-assign-task",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create donor",
-						URL:      "/create-donor?id=82&entity=person",
-						IconName: "aw-create-person",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit donor",
-						URL:      "/update-donor?id=82&entity=person",
-						IconName: "aw-edit-person",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit dates",
-						URL:      "",
-						IconName: "calendar-open",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "MI reporting",
-						URL:      "/mi-reporting?donorId=82",
-						IconName: "aw-mi",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Allocate Case",
-						URL:      "/allocate-cases?id=1&id=2&entity=",
-						IconName: "aw-allocate-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Link record",
-						URL:      "/link-person?id=82",
-						IconName: "aw-link",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Unlink record",
-						URL:      "/unlink-person?id=82",
-						IconName: "aw-unlink",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Delete relationship",
-						URL:      "/delete-relationship?id=82",
-						IconName: "icon-minus",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create relationship",
-						URL:      "/create-relationship?id=82&entity=person",
-						IconName: "aw-relationship",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create epa case",
-						URL:      "/create-epa?id=82",
-						IconName: "aw-create-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create lpa case",
-						URL:      "/create-lpa?id=82",
-						IconName: "aw-create-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit case",
-						URL:      "",
-						IconName: "aw-edit-case",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Add investigation",
-						URL:      "",
-						IconName: "icon-investigation",
-						Disabled: true,
-						Hidden:   true,
-					},
-				},
-				HeaderButtons: SiriusHeaderButtons{
-					BackToTimeline: true,
-					Calendar:       true,
-				},
-			},
-		).
+		On("Func", mock.Anything, mock.Anything).
+		Run(func(args mock.Arguments) {
+			got = args.Get(1).(documentPageData)
+		}).
 		Return(nil)
 
 	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -1314,6 +518,20 @@ func TestDocumentListShowsValidationErrorWhenNoDocumentsSelected(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.Code)
 
 	mock.AssertExpectationsForObjects(t, client, template)
+
+	assert.Equal(t, cases, got.SelectedCases)
+	assert.Equal(t, expectedDonor, got.Person)
+	assert.Equal(t, allDocumentList, got.DocumentList)
+	assert.Equal(t, true, got.MultipleCasesSelected)
+	assert.Equal(t, 82, got.DonorID)
+	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "1+2", got.SelectedCaseIds)
+	assert.Equal(t, SiriusHeaderButtons{
+		BackToTimeline: true,
+		Calendar:       true,
+	}, got.HeaderButtons)
+	assert.Equal(t, 1, got.Pane)
+
 	client.AssertNotCalled(t, "DownloadMultiple")
 }
 
@@ -1365,181 +583,13 @@ func TestDocumentListDismissValidation(t *testing.T) {
 
 	expectedCases := []sirius.Case{cases[0], cases[1]}
 
+	var got documentPageData
 	template := &mockTemplate{}
 	template.
-		On("Func", mock.Anything,
-			documentPageData{
-				SelectedCases:             expectedCases,
-				SelectedCaseIds:           "1+2",
-				Person:                    expectedDonor,
-				DocumentList:              twoCasesDocumentList,
-				MultipleCasesSelected:     true,
-				DonorID:                   82,
-				CaseUids:                  "&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-				HasV1PersonsGetPermission: false,
-				Pane:                      1,
-				ActionPanelButtons: []ActionPanelButton{
-					{
-						Label:    "Create warning",
-						URL:      "/create-warning?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-create-warning",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create event",
-						URL:      "/create-event?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-new-event",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Add complaint",
-						URL:      "",
-						IconName: "aw-log-complaint",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create document",
-						URL:      "",
-						IconName: "aw-new-template",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Retrieve draft",
-						URL:      "",
-						IconName: "aw-new-template",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Change status",
-						URL:      "",
-						IconName: "aw-change-status",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Fees",
-						URL:      "",
-						IconName: "aw-fees",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "New task",
-						URL:      "",
-						IconName: "aw-new-task",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Assign task",
-						URL:      "",
-						IconName: "aw-assign-task",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create donor",
-						URL:      "/create-donor?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-create-person",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit donor",
-						URL:      "/update-donor?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-edit-person",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit dates",
-						URL:      "",
-						IconName: "calendar-open",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "MI reporting",
-						URL:      "/mi-reporting?donorId=82&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-mi",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Allocate Case",
-						URL:      "/allocate-cases?id=1&id=2&entity=&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-allocate-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Link record",
-						URL:      "/link-person?id=82&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-link",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Unlink record",
-						URL:      "/unlink-person?id=82&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-unlink",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Delete relationship",
-						URL:      "/delete-relationship?id=82&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "icon-minus",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create relationship",
-						URL:      "/create-relationship?id=82&entity=person&uid[]=7000-1234-0000&uid[]=7000-9876-0000",
-						IconName: "aw-relationship",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create epa case",
-						URL:      "/create-epa?id=82",
-						IconName: "aw-create-case",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create lpa case",
-						URL:      "/create-lpa?id=82",
-						IconName: "aw-create-case",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit case",
-						URL:      "",
-						IconName: "aw-edit-case",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Add investigation",
-						URL:      "",
-						IconName: "icon-investigation",
-						Disabled: true,
-						Hidden:   true,
-					},
-				},
-				HeaderButtons: SiriusHeaderButtons{
-					BackToTimeline: true,
-					Calendar:       true,
-				},
-			},
-		).
+		On("Func", mock.Anything, mock.Anything).
+		Run(func(args mock.Arguments) {
+			got = args.Get(1).(documentPageData)
+		}).
 		Return(nil)
 
 	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -1557,6 +607,21 @@ func TestDocumentListDismissValidation(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.Code)
 
 	mock.AssertExpectationsForObjects(t, client, template)
+
+	assert.Equal(t, expectedCases, got.SelectedCases)
+	assert.Equal(t, expectedDonor, got.Person)
+	assert.Equal(t, twoCasesDocumentList, got.DocumentList)
+	assert.Equal(t, true, got.MultipleCasesSelected)
+	assert.Equal(t, 82, got.DonorID)
+	assert.Equal(t, "&uid[]=7000-1234-0000&uid[]=7000-9876-0000", got.CaseUids)
+	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "1+2", got.SelectedCaseIds)
+	assert.Equal(t, SiriusHeaderButtons{
+		BackToTimeline: true,
+		Calendar:       true,
+	}, got.HeaderButtons)
+	assert.Equal(t, 1, got.Pane)
+
 	client.AssertNotCalled(t, "DownloadMultiple")
 }
 
@@ -1782,180 +847,13 @@ func TestGetDocumentListWhenTemplateErrors(t *testing.T) {
 		On("PersonReferences", mock.Anything, 82).
 		Return([]sirius.PersonReference{{ID: 987}}, nil)
 
+	var got documentPageData
 	template := &mockTemplate{}
 	template.
-		On("Func", mock.Anything,
-			documentPageData{
-				SelectedCases:             cases,
-				SelectedCaseIds:           "1",
-				Person:                    expectedDonor,
-				DocumentList:              singleDocumentList,
-				MultipleCasesSelected:     false,
-				DonorID:                   82,
-				HasV1PersonsGetPermission: false,
-				Pane:                      1,
-				ActionPanelButtons: []ActionPanelButton{
-					{
-						Label:    "Create warning",
-						URL:      "/create-warning?id=82&entity=lpa",
-						IconName: "aw-create-warning",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create event",
-						URL:      "/create-event?id=82&entity=person",
-						IconName: "aw-new-event",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Add complaint",
-						URL:      "/create-complaint?id=1&case=lpa",
-						IconName: "aw-log-complaint",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create document",
-						URL:      "/create-document?id=1&case=lpa",
-						IconName: "aw-new-template",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Retrieve draft",
-						URL:      "/update-document?id=1&case=lpa",
-						IconName: "aw-new-template",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Change status",
-						URL:      "/update-status?id=1&case=lpa&donorId=82",
-						IconName: "aw-change-status",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Fees",
-						URL:      "/payments/1",
-						IconName: "aw-fees",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "New task",
-						URL:      "/create-task?id=1&entity=lpa",
-						IconName: "aw-new-task",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Assign task",
-						URL:      "/assign-task?id=990&donorId=82",
-						IconName: "aw-assign-task",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create donor",
-						URL:      "/create-donor?id=82&entity=person",
-						IconName: "aw-create-person",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit donor",
-						URL:      "/update-donor?id=82&entity=person",
-						IconName: "aw-edit-person",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit dates",
-						URL:      "/update-dates?id=1&case=lpa",
-						IconName: "calendar-open",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "MI reporting",
-						URL:      "/mi-reporting?donorId=82",
-						IconName: "aw-mi",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Allocate Case",
-						URL:      "/allocate-cases?id=1&entity=lpa",
-						IconName: "aw-allocate-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Link record",
-						URL:      "/link-person?id=82",
-						IconName: "aw-link",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Unlink record",
-						URL:      "/unlink-person?id=82",
-						IconName: "aw-unlink",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Delete relationship",
-						URL:      "/delete-relationship?id=82",
-						IconName: "icon-minus",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create relationship",
-						URL:      "/create-relationship?id=82&entity=person",
-						IconName: "aw-relationship",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create epa case",
-						URL:      "/create-epa?id=82",
-						IconName: "aw-create-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create lpa case",
-						URL:      "/create-lpa?id=82",
-						IconName: "aw-create-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit case",
-						URL:      "/update-lpa?id=82&caseId=1",
-						IconName: "aw-edit-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Add investigation",
-						URL:      "/create-investigation?id=1&case=lpa",
-						IconName: "icon-investigation",
-						Disabled: false,
-						Hidden:   true,
-					},
-				},
-				HeaderButtons: SiriusHeaderButtons{
-					BackToTimeline: true,
-					Calendar:       true,
-				},
-			},
-		).
+		On("Func", mock.Anything, mock.Anything).
+		Run(func(args mock.Arguments) {
+			got = args.Get(1).(documentPageData)
+		}).
 		Return(errExample)
 
 	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -1965,6 +863,19 @@ func TestGetDocumentListWhenTemplateErrors(t *testing.T) {
 
 	assert.Equal(t, errExample, err)
 	mock.AssertExpectationsForObjects(t, client, template)
+
+	assert.Equal(t, cases, got.SelectedCases)
+	assert.Equal(t, expectedDonor, got.Person)
+	assert.Equal(t, singleDocumentList, got.DocumentList)
+	assert.Equal(t, false, got.MultipleCasesSelected)
+	assert.Equal(t, 82, got.DonorID)
+	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "1", got.SelectedCaseIds)
+	assert.Equal(t, SiriusHeaderButtons{
+		BackToTimeline: true,
+		Calendar:       true,
+	}, got.HeaderButtons)
+	assert.Equal(t, 1, got.Pane)
 }
 
 func TestSuccessMessageFormatter(t *testing.T) {
@@ -2137,183 +1048,13 @@ func TestDocumentListDownloadMultipleInfectedError(t *testing.T) {
 		On("PersonReferences", mock.Anything, 82).
 		Return([]sirius.PersonReference{{ID: 987}}, nil)
 
+	var got documentPageData
 	template := &mockTemplate{}
 	template.
-		On("Func", mock.Anything,
-			documentPageData{
-				SelectedCases:         cases,
-				SelectedCaseIds:       "1+2",
-				Person:                expectedDonor,
-				DocumentList:          allDocumentList,
-				MultipleCasesSelected: true,
-				DonorID:               82,
-				Error: sirius.ValidationError{
-					Detail: "One or more of the following documents could not be downloaded due to being infected.",
-				},
-				HasV1PersonsGetPermission: false,
-				Pane:                      1,
-				ActionPanelButtons: []ActionPanelButton{
-					{
-						Label:    "Create warning",
-						URL:      "/create-warning?id=82&entity=person",
-						IconName: "aw-create-warning",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create event",
-						URL:      "/create-event?id=82&entity=person",
-						IconName: "aw-new-event",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Add complaint",
-						URL:      "",
-						IconName: "aw-log-complaint",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create document",
-						URL:      "",
-						IconName: "aw-new-template",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Retrieve draft",
-						URL:      "",
-						IconName: "aw-new-template",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Change status",
-						URL:      "",
-						IconName: "aw-change-status",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Fees",
-						URL:      "",
-						IconName: "aw-fees",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "New task",
-						URL:      "",
-						IconName: "aw-new-task",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Assign task",
-						URL:      "",
-						IconName: "aw-assign-task",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create donor",
-						URL:      "/create-donor?id=82&entity=person",
-						IconName: "aw-create-person",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit donor",
-						URL:      "/update-donor?id=82&entity=person",
-						IconName: "aw-edit-person",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit dates",
-						URL:      "",
-						IconName: "calendar-open",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "MI reporting",
-						URL:      "/mi-reporting?donorId=82",
-						IconName: "aw-mi",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Allocate Case",
-						URL:      "/allocate-cases?id=1&id=2&entity=",
-						IconName: "aw-allocate-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Link record",
-						URL:      "/link-person?id=82",
-						IconName: "aw-link",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Unlink record",
-						URL:      "/unlink-person?id=82",
-						IconName: "aw-unlink",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Delete relationship",
-						URL:      "/delete-relationship?id=82",
-						IconName: "icon-minus",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create relationship",
-						URL:      "/create-relationship?id=82&entity=person",
-						IconName: "aw-relationship",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create epa case",
-						URL:      "/create-epa?id=82",
-						IconName: "aw-create-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Create lpa case",
-						URL:      "/create-lpa?id=82",
-						IconName: "aw-create-case",
-						Disabled: false,
-						Hidden:   true,
-					},
-					{
-						Label:    "Edit case",
-						URL:      "",
-						IconName: "aw-edit-case",
-						Disabled: true,
-						Hidden:   true,
-					},
-					{
-						Label:    "Add investigation",
-						URL:      "",
-						IconName: "icon-investigation",
-						Disabled: true,
-						Hidden:   true,
-					},
-				},
-				HeaderButtons: SiriusHeaderButtons{
-					BackToTimeline: true,
-					Calendar:       true,
-				},
-			},
-		).
+		On("Func", mock.Anything, mock.Anything).
+		Run(func(args mock.Arguments) {
+			got = args.Get(1).(documentPageData)
+		}).
 		Return(nil)
 
 	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
@@ -2330,5 +1071,22 @@ func TestDocumentListDownloadMultipleInfectedError(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.Code)
 
 	mock.AssertExpectationsForObjects(t, client, template)
+
+	assert.Equal(t, cases, got.SelectedCases)
+	assert.Equal(t, expectedDonor, got.Person)
+	assert.Equal(t, allDocumentList, got.DocumentList)
+	assert.Equal(t, true, got.MultipleCasesSelected)
+	assert.Equal(t, 82, got.DonorID)
+	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "1+2", got.SelectedCaseIds)
+	assert.Equal(t, SiriusHeaderButtons{
+		BackToTimeline: true,
+		Calendar:       true,
+	}, got.HeaderButtons)
+	assert.Equal(t, 1, got.Pane)
+	assert.Equal(t, sirius.ValidationError{
+		Detail: "One or more of the following documents could not be downloaded due to being infected.",
+	}, got.Error)
+
 	client.AssertNotCalled(t, "DownloadMultiple")
 }

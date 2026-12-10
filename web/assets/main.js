@@ -31,6 +31,7 @@ import autoCheckSingleAttorneyApplicant from "./auto-check-single-attorney-appli
 import clearBlankSections from "./clear-blank-sections";
 import fillCorrespondentDetails from "./fill-correspondent-details.js";
 import dateInputToText from "./date-input-to-text";
+import actionPanelTabs from "./action-panel-tabs.js";
 
 const prefix = document.body.getAttribute("data-prefix");
 
@@ -64,6 +65,7 @@ autoCheckSingleAttorneyApplicant();
 clearBlankSections();
 fillCorrespondentDetails();
 dateInputToText();
+actionPanelTabs();
 
 globalThis.htmx = htmx;
 // Don't include indicator styles as CSP blocks inline styles
@@ -108,18 +110,6 @@ htmx.on("htmx:afterSettle", (event) => {
     dateInputToText(swapDetails.target);
     documentListSort(swapDetails.target);
     disableAfterClick(swapDetails.target);
-
-    // Update the action panel width if swapping in create-document or edit-document content
-    if (swapDetails.target.id === "actions-content") {
-      if (
-        swapDetails.pathInfo.requestPath.includes("create-document") ||
-        swapDetails.pathInfo.requestPath.includes("edit-document")
-      ) {
-        document.querySelector(".action-panel").classList.add("wide");
-      } else {
-        document.querySelector(".action-panel").classList.remove("wide");
-      }
-    }
 
     if (swapDetails.pathInfo.responsePath.includes("scrollTo")) {
       const params = new URLSearchParams(swapDetails.pathInfo.responsePath);

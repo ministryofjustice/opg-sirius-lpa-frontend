@@ -182,7 +182,7 @@ func New(logger *slog.Logger, client Client, templates template.Templates, prefi
 	mux.Handle("/manage-fees", wrap(CreateFeeDecision(client, templates.Get("manage_fees.gohtml"))))
 
 	//LPA
-	mux.Handle("/action-panel", wrap(ActionPanel(client, templates.Get("action-panel-wrapper.gohtml"))))
+	mux.Handle("/action-panel", wrap(ActionPanel(client, templates.Get("action-panel.gohtml"))))
 	mux.Handle("/create-complaint", wrap(CreateComplaint(client, templates.Get("create-complaint.gohtml"))))
 	mux.Handle("/add-complaint", wrap(CreateComplaint(client, templates.Get("create-complaint.gohtml"))))
 	mux.Handle("/allocate-cases", wrap(AllocateCases(client, templates.Get("allocate-cases.gohtml"))))
