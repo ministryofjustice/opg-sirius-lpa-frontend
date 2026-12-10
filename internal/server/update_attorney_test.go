@@ -441,7 +441,7 @@ func TestPostUpdateLpaAttorneyNextActor(t *testing.T) {
 										Attorney:             updatedAttorney,
 										Title:                "Update attorney details",
 										HtmxRedirect:         nextActor.redirect + flowCase.flowQuery,
-										HtmxSwap:             "innerHTML scroll:.action-panel__content:top",
+										HtmxSwap:             "innerHTML scroll:top",
 										CaseType:             "lpa",
 										NextAttorneyId:       3,
 									}).

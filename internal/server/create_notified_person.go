@@ -99,7 +99,7 @@ func CreateNotifiedPerson(client CreateNotifiedPersonClient, tmpl template.Templ
 			if r.FormValue("add-another-notified-person") != "" {
 				if data.IsPartial {
 					data.HtmxRedirect = fmt.Sprintf("/create-notified-person?id=%d&caseId=%d%s", donorId, caseId, data.FlowQuery)
-					data.HtmxSwap = "innerHTML scroll:.action-panel__content:top"
+					data.HtmxSwap = "innerHTML scroll:top"
 					return tmpl(w, data)
 				}
 				return RedirectError(fmt.Sprintf("/create-notified-person?id=%d&caseId=%d%s", donorId, caseId, data.FlowQuery))

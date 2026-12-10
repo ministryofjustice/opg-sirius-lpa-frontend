@@ -21,13 +21,7 @@
               <a class="govuk-button" href="{{ sirius (printf "/lpa/person/%d" .Donor.ID) }}" target="_top">
                 View donor
               </a>
-              <a class="govuk-button govuk-button--secondary govuk-link govuk-link--no-visited-state"
-                 href=""
-                 hx-get="{{ prefix (printf "/action-panel?donorId=%d&entity=%s%s" .DonorId .EntityType .CaseUids) }}"
-                 hx-target=".action-panel__content"
-                 hx-swap="innerHTML">
-                Back
-              </a>
+              <button class="govuk-button govuk-button--secondary" type="button" data-action-panel-back>Back</button>
             </p>
           </div>
         </div>
@@ -44,17 +38,13 @@
       <form class="form"
             method="POST"
             hx-post="{{ if .IsNew }}{{ prefix (printf "/create-donor?id=%d&entity=%s%s" .DonorId .EntityType .CaseUids) }}{{ else }}{{ prefix (printf "/update-donor?id=%d&entity=%s%s" .DonorId .EntityType .CaseUids) }}{{ end }}"
-            hx-target=".action-panel__content"
+            hx-target="closest [data-action-panel-form]"
             hx-swap="innerHTML">
         {{ template "form-content" . }}
 
         <div class="govuk-button-group">
           <button class="govuk-button" data-module="govuk-button" type="submit">Save and exit</button>
-          <a class="govuk-link govuk-link--no-visited-state"
-             href=""
-             hx-get="{{ prefix (printf "/action-panel?donorId=%d&entity=%s%s" .DonorId .EntityType .CaseUids) }}"
-             hx-target=".action-panel__content"
-             hx-swap="innerHTML">Cancel</a>
+          <button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
         </div>
       </form>
     {{ end }}

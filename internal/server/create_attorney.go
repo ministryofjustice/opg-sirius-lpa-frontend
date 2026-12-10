@@ -119,7 +119,7 @@ func CreateAttorney(client CreateAttorneyClient, tmpl template.Template) Handler
 			if r.FormValue("add-another") != "" {
 				if data.IsPartial {
 					data.HtmxRedirect = fmt.Sprintf("/create-attorney?id=%d&caseId=%d&caseType=%s%s", data.DonorId, data.CaseId, data.CaseType, data.FlowQuery)
-					data.HtmxSwap = "innerHTML scroll:.action-panel__content:top"
+					data.HtmxSwap = "innerHTML scroll:top"
 					return tmpl(w, data)
 				}
 				return RedirectError(fmt.Sprintf("/create-attorney?id=%d&caseId=%d&caseType=%s%s", data.DonorId, data.CaseId, data.CaseType, data.FlowQuery))

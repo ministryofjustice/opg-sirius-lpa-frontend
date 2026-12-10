@@ -109,7 +109,7 @@ func TestPostUpdateReplacementAttorneyTransitions(t *testing.T) {
 			name:           "Update next attorney",
 			formKey:        "update-next-attorney",
 			redirect:       "/update-replacement-attorney?id=1&caseId=2&attorneyId=5",
-			htmxSwap:       "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:       "innerHTML scroll:top",
 			nextAttorneyID: 5,
 			lpa: sirius.Lpa{
 				Case: sirius.Case{
@@ -125,7 +125,7 @@ func TestPostUpdateReplacementAttorneyTransitions(t *testing.T) {
 			name:           "Update next trust corporation",
 			formKey:        "update-next-attorney",
 			redirect:       "/update-trust-corporation?id=1&caseId=2&trustCorporationId=5&replacement=true",
-			htmxSwap:       "innerHTML scroll:.action-panel__content:top",
+			htmxSwap:       "innerHTML scroll:top",
 			nextAttorneyID: 5,
 			lpa: sirius.Lpa{
 				Case: sirius.Case{

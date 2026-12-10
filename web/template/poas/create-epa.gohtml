@@ -23,8 +23,8 @@
       <form class="form"
             method="POST"
             hx-post="{{ if .IsUpdate }}{{ prefix (printf "/update-epa?id=%d&caseId=%d" .DonorId .CaseId) }}{{ else }}{{ prefix (printf "/create-epa?id=%d" .DonorId) }}{{ end }}"
-            hx-target=".action-panel__content"
-            hx-swap="innerHTML scroll:.action-panel__content:top">
+            hx-target="closest [data-action-panel-form]"
+            hx-swap="innerHTML scroll:top">
 
         {{ template "form-content" . }}
 
@@ -32,11 +32,7 @@
           <button class="govuk-button" data-module="govuk-button" type="submit"
                   data-disable-after-click="true">Save and exit
           </button>
-          <a class="govuk-link govuk-link--no-visited-state"
-             href=""
-             hx-get="{{ if .IsUpdate }}{{ prefix (printf "/action-panel?donorId=%d&entity=epa&uid[]=%s" .DonorId .Epa.UID) }}{{ else }}{{ prefix (printf "/action-panel?donorId=%d&entity=person" .DonorId) }}{{ end }}"
-             hx-target=".action-panel__content"
-             hx-swap="innerHTML scroll:.action-panel__content:top">Cancel</a>
+          <button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
         </div>
       </form>
     {{ end }}

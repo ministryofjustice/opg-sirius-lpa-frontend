@@ -15,7 +15,7 @@
 
     <form class="form" method="POST"
           hx-post="{{ prefix (printf "/update-status?id=%d&case=%s&donorId=%d%s" .CaseID .CaseType .DonorID .CaseUids) }}"
-          hx-target=".action-panel__content"
+          hx-target="closest [data-action-panel-form]"
           hx-swap="innerHTML">
       <input type="hidden" name="xsrfToken" value="{{ .XSRFToken }}"/>
 
@@ -23,12 +23,7 @@
 
       <div class="govuk-button-group">
         <button class="govuk-button" data-module="govuk-button" type="submit">Submit</button>
-        <a class="govuk-link govuk-link--no-visited-state"
-           href=""
-           hx-get="{{ prefix (printf "/action-panel?id=%d&entity=%s%s" .DonorID .CaseType .CaseUids) }}"
-           hx-target=".action-panel__content"
-           hx-swap="innerHTML"
-        >Cancel</a>
+        <button class="govuk-link app-link-button" type="button" data-action-panel-back>Cancel</button>
       </div>
     </form>
   </div>
