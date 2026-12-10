@@ -26,6 +26,13 @@ describe("Action Panel", () => {
       },
     });
 
+    cy.addMock("/lpa-api/v1/cases/34", "GET", {
+      status: 200,
+      body: {
+        Uuid: "111",
+      },
+    });
+
     cy.addMock(
       "/lpa-api/v1/persons/1/documents?filter=draft:0,preview:0,case:34&limit=999",
       "GET",
