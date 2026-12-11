@@ -350,7 +350,7 @@ func TestGetActionPanelWithUIDFilter(t *testing.T) {
 				},
 				{
 					Label:    "New event",
-					URL:      "/create-event?id=123&entity=person&uid[]=7000-0000-0001",
+					URL:      "/create-event?id=1&entity=lpa&uid[]=7000-0000-0001",
 					IconName: "aw-new-event",
 					Disabled: false,
 				},
