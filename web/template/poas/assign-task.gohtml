@@ -16,7 +16,7 @@
       {{ template "success-banner" "You have successfully assigned a task." }}
     {{ end }}
 
-    <h1 class="govuk-heading-m">Assign Task</h1>
+    <h1 class="govuk-heading-m app-!-embedded-hide">Assign Task</h1>
 
     <form class="form" method="POST"
           hx-post="{{ prefix (printf "/assign-task?%s&donorId=%d%s" .TaskIDs .DonorID .CaseUids) }}"

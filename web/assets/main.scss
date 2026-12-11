@@ -836,6 +836,9 @@ $app-case-page-action-panel-height: calc(
       text-align: center;
     }
   }
+  .app-\!-embedded-hide {
+    display: none;
+  }
 }
 
 .action-panel__form--wide {

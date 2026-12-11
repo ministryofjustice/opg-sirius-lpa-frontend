@@ -10,7 +10,7 @@
     {{ else }}
       <p class="govuk-body app-lpa__donor-info">{{ .DonorName }}{{ if .CaseId }} – <span class="app-lpa__donor-info--{{ .Lpa.SubType }}">{{ ToUpper .Lpa.SubType }}</span> {{ .Lpa.UID }}{{ end }}</p>
 
-      <h1 class="govuk-heading-m">{{ .Title }}</h1>
+      <h1 class="govuk-heading-m app-!-embedded-hide">{{ .Title }}</h1>
 
       <form class="form"
             method="POST"
