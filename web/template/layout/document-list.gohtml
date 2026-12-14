@@ -78,12 +78,12 @@
                         </label>
                         <select class="govuk-select" id="document-sort" data-document-sort data-document-sort-pane="{{ .Pane }}">
                             <option value="">Select an option</option>
-                            <option value="date-new-old">Date Created (New-Old)</option>
-                            <option value="date-old-new">Date Created (Old-New)</option>
+                            <option value="date-new-old">Date created (New-Old)</option>
+                            <option value="date-old-new">Date created (Old-New)</option>
                             <option value="direction-incoming">Direction (Incoming)</option>
                             <option value="direction-outgoing">Direction (Outgoing)</option>
-                            <option value="type-az">Document Type (A-Z)</option>
-                            <option value="type-za">Document Type (Z-A)</option>
+                            <option value="type-az">Type (A-Z)</option>
+                            <option value="type-za">Type (Z-A)</option>
                             <option value="name-az">Name (A-Z)</option>
                             <option value="name-za">Name (Z-A)</option>
                             {{ if $multiCaseSelected }}
@@ -104,7 +104,7 @@
                             <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" aria-sort="none">Case number</th>
                         {{ end }}
                         <th scope="col" class="govuk-table__header app-table__header--date" aria-sort="ascending">Date created</th>
-                        <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" aria-sort="none">Document Type</th>
+                        <th scope="col" class="govuk-table__header" aria-sort="none">Type</th>
                     </tr>
                     </thead>
 
