@@ -151,7 +151,7 @@ describe("Compare documents", () => {
       cy.get("th").eq(0).should("contain", "Select");
       cy.get("th").eq(1).should("contain", "Name");
       cy.get("th").eq(2).should("contain", "Date created");
-      cy.get("th").eq(3).should("contain", "Document Type");
+      cy.get("th").eq(3).should("contain", "Type");
     });
     cy.get("button, a")
       .contains("Close")
@@ -177,7 +177,7 @@ describe("Compare documents", () => {
       cy.get("th").eq(0).should("contain", "Select");
       cy.get("th").eq(1).should("contain", "Name");
       cy.get("th").eq(2).should("contain", "Date created");
-      cy.get("th").eq(3).should("contain", "Document Type");
+      cy.get("th").eq(3).should("contain", "Type");
     });
     cy.get("button, a")
       .contains("Close")

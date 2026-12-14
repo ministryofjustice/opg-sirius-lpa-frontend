@@ -394,7 +394,7 @@ describe("View documents", () => {
     cy.contains("Name");
     cy.contains("Case number");
     cy.contains("Date created");
-    cy.contains("Document Type");
+    cy.contains("Type");
   });
 
   it("on a single case", () => {
@@ -406,7 +406,7 @@ describe("View documents", () => {
     cy.contains("Name");
     cy.contains("Case number").should("not.exist");
     cy.contains("Date created");
-    cy.contains("Document Type");
+    cy.contains("Type");
   });
 
   it("on multiple cases", () => {
@@ -418,7 +418,7 @@ describe("View documents", () => {
     cy.contains("Name");
     cy.contains("Case number");
     cy.contains("Date created");
-    cy.contains("Document Type");
+    cy.contains("Type");
   });
 
   it("sorts by friendly description regardless of direction label", () => {
@@ -697,7 +697,7 @@ describe("View documents", () => {
     cy.contains("Name");
     cy.contains("Case number").should("not.exist");
     cy.contains("Date created");
-    cy.contains("Document Type");
+    cy.contains("Type");
   });
 
   it("downloads selected document", () => {
