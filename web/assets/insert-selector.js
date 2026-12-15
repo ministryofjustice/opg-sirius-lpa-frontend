@@ -84,7 +84,15 @@ InsertSelector.prototype.populateSelector = function (insertLists) {
     insertLists = { all, ...insertLists };
   }
 
-  Object.entries(insertLists).forEach(([key, inserts]) => {
+  const insertEntries = Object.entries(insertLists);
+  const oldInsertIndex = insertEntries.findIndex(
+    ([key]) => key === "2007-2009",
+  );
+  if (oldInsertIndex !== -1) {
+    insertEntries.push(insertEntries.splice(oldInsertIndex, 1)[0]);
+  }
+
+  insertEntries.forEach(([key, inserts]) => {
     this.$tabContainer.appendChild(
       el("li", { class: "govuk-tabs__list-item" }, [
         el("a", { class: "govuk-tabs__tab", href: `#panel-${key}` }, [
