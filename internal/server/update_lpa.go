@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/ministryofjustice/opg-go-common/template"
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/shared"
@@ -77,6 +78,9 @@ func UpdateLpa(client UpdateLpaClient, tmpl template.Template) Handler {
 		data.AttorneyApplicants = applicants(lpa.Attorneys, data.AttorneyTrustCorporations)
 		data.ReplacementAttorneys = applicants(lpa.ReplacementAttorneys, data.ReplacementAttorneyTrustCorporations)
 
+		data.PreferencesLocked = lpa.ApplicationHasGuidance != nil && *lpa.ApplicationHasGuidance && strings.TrimSpace(lpa.Preferences) != ""
+		data.InstructionsLocked = lpa.ApplicationHasRestrictions != nil && *lpa.ApplicationHasRestrictions && strings.TrimSpace(lpa.Instructions) != ""
+
 		if r.Method == http.MethodPost {
 			caseAttorneyValue := r.FormValue("caseAttorney")
 			isSaveAndExit := postFormString(r, "saveAndExit") == "saveAndExit"
@@ -111,6 +115,14 @@ func UpdateLpa(client UpdateLpaClient, tmpl template.Template) Handler {
 				PaymentRemission:                 shared.BoolPtr(postFormCheckboxChecked(r, "applicationFee", "reducedFee")),
 				RepeatApplication:                shared.BoolPtr(postFormCheckboxChecked(r, "applicationFee", "repeatApplication")),
 				RepeatApplicationReference:       postFormString(r, "repeatApplicationReference"),
+			}
+
+			//disabling checkboxes defaults to false, so overriding here
+			if data.PreferencesLocked {
+				lpa.ApplicationHasGuidance = shared.BoolPtr(true)
+			}
+			if data.InstructionsLocked {
+				lpa.ApplicationHasRestrictions = shared.BoolPtr(true)
 			}
 
 			// Omit unanswered appointment fields during creation or intermediate actor saves.

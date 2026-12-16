@@ -407,7 +407,8 @@
                   <div class="govuk-checkboxes__item app-create-lpa__details-row">
                     <input class="govuk-checkboxes__input" id="f-preferencesAndInstructions" name="preferencesAndInstructions"
                            type="checkbox" value="guidance"
-                           {{ if compareBoolPointers .Lpa.ApplicationHasGuidance true }}checked{{ end }}>
+                           {{ if compareBoolPointers .Lpa.ApplicationHasGuidance true }}checked{{ end }}
+                           {{ if .PreferencesLocked }}disabled{{ end }}>
                     <label class="govuk-label govuk-checkboxes__label" for="f-preferencesAndInstructions">
                       Preferences
                     </label>
@@ -423,7 +424,8 @@
                   <div class="govuk-checkboxes__item app-create-lpa__details-row">
                     <input class="govuk-checkboxes__input" id="f-preferencesAndInstructions-2" name="preferencesAndInstructions"
                            type="checkbox" value="restrictions"
-                           {{ if compareBoolPointers .Lpa.ApplicationHasRestrictions true }}checked{{ end }}>
+                           {{ if compareBoolPointers .Lpa.ApplicationHasRestrictions true }}checked{{ end }}
+                           {{ if .InstructionsLocked }}disabled{{ end }}>
                     <label class="govuk-label govuk-checkboxes__label" for="f-preferencesAndInstructions-2">
                       Instructions
                     </label>
