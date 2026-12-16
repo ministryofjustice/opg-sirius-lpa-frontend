@@ -25,6 +25,9 @@ type Lpa struct {
 	PaymentRemission                          *bool      `json:"paymentRemission,omitempty"`
 	RepeatApplication                         *bool      `json:"repeatApplication,omitempty"`
 	RepeatApplicationReference                string     `json:"repeatApplicationReference"`
+	Instructions                              string     `json:"instructions,omitempty"`
+	Preferences                               string     `json:"preferences,omitempty"`
+	AdditionalInformation                     string     `json:"additionalInfoOldForms,omitempty"`
 }
 
 type LpaRequest struct {
@@ -54,4 +57,14 @@ func (c *Client) CreateLpa(ctx Context, donorID int, lpa Lpa) (Lpa, error) {
 
 func (c *Client) UpdateLpa(ctx Context, caseId int, lpa Lpa) error {
 	return c.put(ctx, fmt.Sprintf("/lpa-api/v1/lpas/%d", caseId), lpa, nil)
+}
+
+type InstructionsPreferences struct {
+	Instructions          string `json:"instructions"`
+	Preferences           string `json:"preferences"`
+	AdditionalInformation string `json:"additionalInfoOldForms"`
+}
+
+func (c *Client) UpdateInstructionsPreferences(ctx Context, caseId int, instructions InstructionsPreferences) error {
+	return c.put(ctx, fmt.Sprintf("/lpa-api/v1/lpas/%d/instructions-preferences", caseId), instructions, nil)
 }

@@ -305,6 +305,12 @@ $app-case-page-action-panel-height: calc(
   position: relative;
 }
 
+.app-create-lpa__details-row
+  .govuk-checkboxes__input:not(:checked)
+  ~ .app-create-lpa__summary-update-link {
+  display: none;
+}
+
 .app-create-epa__summary-update-link,
 .app-create-lpa__summary-update-link {
   position: absolute;

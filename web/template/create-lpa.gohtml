@@ -404,22 +404,38 @@
                 <legend class="govuk-fieldset__legend govuk-visually-hidden">Does the donor have any preferences or instructions?</legend>
                 {{ template "errors" .Error.Field.preferencesAndInstructions }}
                 <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
-                  <div class="govuk-checkboxes__item">
+                  <div class="govuk-checkboxes__item app-create-lpa__details-row">
                     <input class="govuk-checkboxes__input" id="f-preferencesAndInstructions" name="preferencesAndInstructions"
                            type="checkbox" value="guidance"
                            {{ if compareBoolPointers .Lpa.ApplicationHasGuidance true }}checked{{ end }}>
                     <label class="govuk-label govuk-checkboxes__label" for="f-preferencesAndInstructions">
                       Preferences
                     </label>
+                    <span class="app-create-lpa__summary-update-link">
+                      <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
+                              id="f-add-preferences"
+                              name="addPreferences"
+                              type="submit"
+                              value="true">Add details</button>
+                    </span>
                   </div>
-                  <div class="govuk-checkboxes__item">
+
+                  <div class="govuk-checkboxes__item app-create-lpa__details-row">
                     <input class="govuk-checkboxes__input" id="f-preferencesAndInstructions-2" name="preferencesAndInstructions"
                            type="checkbox" value="restrictions"
                            {{ if compareBoolPointers .Lpa.ApplicationHasRestrictions true }}checked{{ end }}>
                     <label class="govuk-label govuk-checkboxes__label" for="f-preferencesAndInstructions-2">
                       Instructions
                     </label>
+                    <span class="app-create-lpa__summary-update-link">
+                      <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
+                              id="f-add-instructions"
+                              name="addInstructions"
+                              type="submit"
+                              value="true">Add details</button>
+                    </span>
                   </div>
+
                   <div class="govuk-checkboxes__item">
                     <input class="govuk-checkboxes__input" id="f-preferencesAndInstructions-3" name="preferencesAndInstructions"
                            type="checkbox" value="none" data-behaviour="exclusive"
