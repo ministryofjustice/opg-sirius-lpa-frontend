@@ -10,9 +10,11 @@ import (
 	"github.com/ministryofjustice/opg-go-common/template"
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/shared"
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/sirius"
+	"golang.org/x/sync/errgroup"
 )
 
 type UpdateLpaClient interface {
+	GetUserDetails(sirius.Context) (sirius.User, error)
 	Person(sirius.Context, int) (sirius.Person, error)
 	Lpa(sirius.Context, int) (sirius.Lpa, error)
 	UpdateLpa(ctx sirius.Context, caseID int, lpa sirius.Lpa) error
@@ -40,10 +42,26 @@ func UpdateLpa(client UpdateLpaClient, tmpl template.Template) Handler {
 			return err
 		}
 
-		lpa, err := client.Lpa(ctx, caseId)
-		if err != nil {
+		var lpa sirius.Lpa
+		var user sirius.User
+
+		group, groupCtx := errgroup.WithContext(ctx.Context)
+
+		group.Go(func() error {
+			lpa, err = client.Lpa(ctx.With(groupCtx), caseId)
+			return err
+		})
+
+		group.Go(func() error {
+			user, err = client.GetUserDetails(ctx.With(groupCtx))
+			return err
+		})
+
+		if err := group.Wait(); err != nil {
 			return err
 		}
+
+		isInstructionsUser := user.HasRole("Add instructions & preferences")
 
 		isCreating := r.FormValue("flow") == "create"
 
@@ -60,6 +78,7 @@ func UpdateLpa(client UpdateLpaClient, tmpl template.Template) Handler {
 			Lpa:                    lpa,
 			Title:                  "Edit LPA",
 			XSRFToken:              ctx.XSRFToken,
+			IsInstructionsUser:     isInstructionsUser,
 		}
 
 		if isCreating {
@@ -297,7 +316,11 @@ func UpdateLpa(client UpdateLpaClient, tmpl template.Template) Handler {
 				return RedirectError(fmt.Sprintf("/update-instructions-preferences?id=%d&caseId=%d%s", donorID, data.CaseId, data.FlowQuery))
 			}
 			if r.FormValue("viewPreferences") != "" || r.FormValue("viewInstructions") != "" {
-				return RedirectError(fmt.Sprintf("/instructions-preferences?id=%d&caseId=%d%s", donorID, data.CaseId, data.FlowQuery))
+				if isInstructionsUser {
+					return RedirectError(fmt.Sprintf("/update-instructions-preferences?id=%d&caseId=%d%s", donorID, data.CaseId, data.FlowQuery))
+				} else {
+					return RedirectError(fmt.Sprintf("/instructions-preferences?id=%d&caseId=%d%s", donorID, data.CaseId, data.FlowQuery))
+				}
 			}
 
 			data.Success = true

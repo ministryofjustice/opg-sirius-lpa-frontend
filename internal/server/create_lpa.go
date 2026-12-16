@@ -42,6 +42,7 @@ type lpaData struct {
 	AdditionalInformation                string
 	PreferencesLocked                    bool
 	InstructionsLocked                   bool
+	IsInstructionsUser                   bool
 }
 
 func CreateLpa(client CreateLpaClient, tmpl template.Template) Handler {

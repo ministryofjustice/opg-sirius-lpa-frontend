@@ -422,6 +422,7 @@
                                   value="true">View</button>
                         </span>
                       {{ else }}
+                        {{ if .IsInstructionsUser }}
                         <span class="app-create-lpa__summary-update-link">
                           <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
                                   id="f-add-preferences"
@@ -429,6 +430,7 @@
                                   type="submit"
                                   value="true">Add details</button>
                         </span>
+                        {{ end }}
                       {{ end }}
                     {{ end }}
                   </div>
@@ -451,6 +453,7 @@
                                   value="true">View</button>
                         </span>
                       {{ else }}
+                        {{ if .IsInstructionsUser }}
                         <span class="app-create-lpa__summary-update-link">
                           <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
                                   id="f-add-instructions"
@@ -458,6 +461,7 @@
                                   type="submit"
                                   value="true">Add details</button>
                         </span>
+                        {{ end }}
                       {{ end }}
                     {{ end }}
                   </div>
