@@ -81,6 +81,7 @@ type Client interface {
 	DeleteRelationshipClient
 	DocumentListClient
 	DonorDetailsClient
+	InstructionsPreferencesClient
 	UpdateInstructionsPreferencesClient
 	UpdateFeeDecisionClient
 	UpdateCertificateProviderClient
@@ -230,6 +231,7 @@ func New(logger *slog.Logger, client Client, templates template.Templates, prefi
 	mux.Handle("/update-epa", wrap(UpdateEpa(client, templates.Get("create-epa.gohtml"))))
 	mux.Handle("/update-fee-reduction", wrap(UpdateFeeReduction(client, templates.Get("update-fee-reduction.gohtml"))))
 	mux.Handle("/update-instructions-preferences", wrap(UpdateInstructionsPreferences(client, templates.Get("update-instructions-preferences.gohtml"))))
+	mux.Handle("/instructions-preferences", wrap(InstructionsPreferences(client, templates.Get("instructions-preferences.gohtml"))))
 	mux.Handle("/update-investigation", wrap(UpdateInvestigation(client, templates.Get("edit_investigation.gohtml"))))
 	mux.Handle("/edit-investigation", wrap(UpdateInvestigation(client, templates.Get("edit_investigation.gohtml"))))
 	mux.Handle("/update-payment", wrap(UpdatePayment(client, templates.Get("update-payment.gohtml"))))

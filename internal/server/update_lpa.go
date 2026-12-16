@@ -296,6 +296,9 @@ func UpdateLpa(client UpdateLpaClient, tmpl template.Template) Handler {
 			if r.FormValue("addPreferences") != "" || r.FormValue("addInstructions") != "" {
 				return RedirectError(fmt.Sprintf("/update-instructions-preferences?id=%d&caseId=%d%s", donorID, data.CaseId, data.FlowQuery))
 			}
+			if r.FormValue("viewPreferences") != "" || r.FormValue("viewInstructions") != "" {
+				return RedirectError(fmt.Sprintf("/instructions-preferences?id=%d&caseId=%d%s", donorID, data.CaseId, data.FlowQuery))
+			}
 
 			data.Success = true
 			if !isCreating {

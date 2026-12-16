@@ -305,12 +305,6 @@ $app-case-page-action-panel-height: calc(
   position: relative;
 }
 
-.app-create-lpa__details-row
-  .govuk-checkboxes__input:not(:checked)
-  ~ .app-create-lpa__summary-update-link {
-  display: none;
-}
-
 .app-create-epa__summary-update-link,
 .app-create-lpa__summary-update-link {
   position: absolute;
@@ -325,6 +319,23 @@ $app-case-page-action-panel-height: calc(
   border: 0;
   color: govuk-colour("blue");
   cursor: pointer;
+}
+
+.govuk-checkboxes__item.app-create-lpa__details-row {
+  display: flex;
+  align-items: center;
+  float: none;
+  width: 100%;
+
+  .govuk-checkboxes__label {
+    flex: 1;
+  }
+
+  .app-create-lpa__summary-update-link {
+    position: static;
+    margin-left: auto;
+    white-space: nowrap;
+  }
 }
 
 .app-\!-gap-2 {

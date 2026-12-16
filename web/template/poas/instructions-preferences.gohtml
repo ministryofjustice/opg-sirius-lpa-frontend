@@ -1,0 +1,57 @@
+{{ template "page" . }}
+
+{{ define "partial-content" }}
+    <div class="action-panel__form">
+
+        <a class="govuk-back-link"
+           href=""
+           hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}"
+           hx-target="closest [data-action-panel-form]"
+           hx-swap="innerHTML show:#accordion-create-lpa-heading-2:top">Back</a>
+
+        <h1 class="govuk-heading-m">{{ .Title }}</h1>
+
+        {{ if .InstructionsAndPreferences.Preferences }}
+            <h2 class="govuk-heading-s">Preferences (guidance)</h2>
+            <p class="govuk-body">{{ .InstructionsAndPreferences.Preferences }}</p>
+        {{ end }}
+
+        {{ if .InstructionsAndPreferences.Instructions }}
+            <h2 class="govuk-heading-s">Instructions (restrictions and conditions)</h2>
+            <p class="govuk-body">{{ .InstructionsAndPreferences.Instructions }}</p>
+        {{ end }}
+
+        {{ if .InstructionsAndPreferences.AdditionalInformation }}
+            <h2 class="govuk-heading-s">Additional information (only for part 12 of LPA002 for 2007/2009 forms)</h2>
+            <p class="govuk-body">{{ .InstructionsAndPreferences.AdditionalInformation }}</p>
+        {{ end }}
+    </div>
+{{ end }}
+
+{{ define "title" }}{{ .Title }}{{ end }}
+
+{{ define "main" }}
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <a href="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}" class="govuk-back-link">Back</a>
+
+            <h1 class="govuk-heading-l">{{ .Title }}</h1>
+
+            {{ if .InstructionsAndPreferences.Preferences }}
+                <h2 class="govuk-heading-m">Preferences (guidance)</h2>
+                <p class="govuk-body">{{ .InstructionsAndPreferences.Preferences }}</p>
+            {{ end }}
+
+            {{ if .InstructionsAndPreferences.Instructions }}
+                <h2 class="govuk-heading-m">Instructions (restrictions and conditions)</h2>
+                <p class="govuk-body">{{ .InstructionsAndPreferences.Instructions }}</p>
+            {{ end }}
+
+            {{ if .InstructionsAndPreferences.AdditionalInformation }}
+                <h2 class="govuk-heading-m">Additional information (only for part 12 of LPA002 for 2007/2009 forms)</h2>
+                <p class="govuk-body">{{ .InstructionsAndPreferences.AdditionalInformation }}</p>
+            {{ end }}
+
+        </div>
+    </div>
+{{ end }}

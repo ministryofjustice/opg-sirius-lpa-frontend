@@ -412,13 +412,25 @@
                     <label class="govuk-label govuk-checkboxes__label" for="f-preferencesAndInstructions">
                       Preferences
                     </label>
-                    <span class="app-create-lpa__summary-update-link">
-                      <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
-                              id="f-add-preferences"
-                              name="addPreferences"
-                              type="submit"
-                              value="true">Add details</button>
-                    </span>
+                    {{ if not .IsCreating }}
+                      {{ if .PreferencesLocked }}
+                        <span class="app-create-lpa__summary-update-link">
+                          <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
+                                  id="f-view-preferences"
+                                  name="viewPreferences"
+                                  type="submit"
+                                  value="true">View</button>
+                        </span>
+                      {{ else }}
+                        <span class="app-create-lpa__summary-update-link">
+                          <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
+                                  id="f-add-preferences"
+                                  name="addPreferences"
+                                  type="submit"
+                                  value="true">Add details</button>
+                        </span>
+                      {{ end }}
+                    {{ end }}
                   </div>
 
                   <div class="govuk-checkboxes__item app-create-lpa__details-row">
@@ -429,19 +441,32 @@
                     <label class="govuk-label govuk-checkboxes__label" for="f-preferencesAndInstructions-2">
                       Instructions
                     </label>
-                    <span class="app-create-lpa__summary-update-link">
-                      <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
-                              id="f-add-instructions"
-                              name="addInstructions"
-                              type="submit"
-                              value="true">Add details</button>
-                    </span>
+                    {{ if not .IsCreating }}
+                      {{ if .InstructionsLocked }}
+                        <span class="app-create-lpa__summary-update-link">
+                          <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
+                                  id="f-view-instructions"
+                                  name="viewInstructions"
+                                  type="submit"
+                                  value="true">View</button>
+                        </span>
+                      {{ else }}
+                        <span class="app-create-lpa__summary-update-link">
+                          <button class="app-create-lpa__summary-update-button govuk-link govuk-link--no-visited-state"
+                                  id="f-add-instructions"
+                                  name="addInstructions"
+                                  type="submit"
+                                  value="true">Add details</button>
+                        </span>
+                      {{ end }}
+                    {{ end }}
                   </div>
 
                   <div class="govuk-checkboxes__item">
                     <input class="govuk-checkboxes__input" id="f-preferencesAndInstructions-3" name="preferencesAndInstructions"
                            type="checkbox" value="none" data-behaviour="exclusive"
-                           {{ if and (compareBoolPointers .Lpa.ApplicationHasGuidance false) (compareBoolPointers .Lpa.ApplicationHasRestrictions false) }}checked{{ end }}>
+                           {{ if and (compareBoolPointers .Lpa.ApplicationHasGuidance false) (compareBoolPointers .Lpa.ApplicationHasRestrictions false) }}checked{{ end }}
+                           {{ if or .PreferencesLocked .InstructionsLocked }}disabled{{ end }}>
                     <label class="govuk-label govuk-checkboxes__label" for="f-preferencesAndInstructions-3">
                       None
                     </label>
