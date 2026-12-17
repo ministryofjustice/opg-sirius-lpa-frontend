@@ -55,6 +55,7 @@ func (m *mockUpdateLpaClient) UpdateTrustCorporation(ctx sirius.Context, trustCo
 }
 
 var OPGUser = sirius.User{ID: 66, DisplayName: "Test", Roles: []string{"OPG User"}}
+var InstructionsUser = sirius.User{ID: 67, DisplayName: "Test", Roles: []string{"Add instructions & preferences"}}
 
 func TestGetUpdateLpa(t *testing.T) {
 	for _, tc := range []struct {
@@ -1082,6 +1083,7 @@ func TestPostUpdateLpaRedirects(t *testing.T) {
 		formKey     string
 		formValue   string
 		expectedErr error
+		user        *sirius.User
 	}{
 		{
 			name:        "Add attorney redirects",
@@ -1173,6 +1175,26 @@ func TestPostUpdateLpaRedirects(t *testing.T) {
 			formValue:   "111",
 			expectedErr: RedirectError("/update-trust-corporation?id=1&caseId=2&trustCorporationId=111&replacement=true"),
 		},
+		{
+			name:        "Update instructions and preferences redirects on instructions user",
+			formKey:     "addPreferences",
+			formValue:   "true",
+			expectedErr: RedirectError("/update-instructions-preferences?id=1&caseId=2"),
+			user:        &InstructionsUser,
+		},
+		{
+			name:        "View instructions and preferences redirects to form with instructions role",
+			formKey:     "viewPreferences",
+			formValue:   "true",
+			expectedErr: RedirectError("/update-instructions-preferences?id=1&caseId=2"),
+			user:        &InstructionsUser,
+		},
+		{
+			name:        "View instructions and preferences redirects to view details without instructions role",
+			formKey:     "viewPreferences",
+			formValue:   "true",
+			expectedErr: RedirectError("/instructions-preferences?id=1&caseId=2"),
+		},
 	}
 
 	flowCases := []struct {
@@ -1188,18 +1210,21 @@ func TestPostUpdateLpaRedirects(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			for _, flowCase := range flowCases {
 				t.Run(flowCase.name, func(t *testing.T) {
+					user := OPGUser
+					if tc.user != nil {
+						user = *tc.user
+					}
 					client := &mockUpdateLpaClient{}
 					client.
 						On("Person", mock.Anything, 1).
 						Return(sirius.Person{Firstname: "John", Surname: "Doe"}, nil)
-
 					client.
 						On("Lpa", mock.Anything, 2).
 						Return(sirius.Lpa{Case: sirius.Case{ID: 2}}, nil).
 						Twice()
 					client.
 						On("GetUserDetails", mock.Anything).
-						Return(OPGUser, nil)
+						Return(user, nil)
 					client.
 						On("UpdateLpa", mock.Anything, 2, mock.Anything).
 						Return(nil)

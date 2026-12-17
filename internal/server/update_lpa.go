@@ -313,7 +313,9 @@ func UpdateLpa(client UpdateLpaClient, tmpl template.Template) Handler {
 				return RedirectError(fmt.Sprintf("/update-trust-corporation?id=%d&caseId=%d&trustCorporationId=%d&replacement=true%s", donorID, data.CaseId, trustCorporationId, data.FlowQuery))
 			}
 			if r.FormValue("addPreferences") != "" || r.FormValue("addInstructions") != "" {
-				return RedirectError(fmt.Sprintf("/update-instructions-preferences?id=%d&caseId=%d%s", donorID, data.CaseId, data.FlowQuery))
+				if isInstructionsUser {
+					return RedirectError(fmt.Sprintf("/update-instructions-preferences?id=%d&caseId=%d%s", donorID, data.CaseId, data.FlowQuery))
+				}
 			}
 			if r.FormValue("viewPreferences") != "" || r.FormValue("viewInstructions") != "" {
 				if isInstructionsUser {
