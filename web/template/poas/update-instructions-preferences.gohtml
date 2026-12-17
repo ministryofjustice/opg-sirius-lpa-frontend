@@ -1,0 +1,80 @@
+{{ template "page" . }}
+
+{{ define "partial-content" }}
+    <div class="action-panel__form">
+
+        {{ if .HtmxRedirect }}
+            <span class="govuk-!-display-none"
+                  hx-get="{{ prefix .HtmxRedirect }}"
+                  hx-target="closest [data-action-panel-form]"
+                  hx-trigger="load"
+                  hx-swap="{{ .HtmxSwap }}"
+            ></span>
+        {{ end }}
+
+        {{ template "error-summary" .Error }}
+
+        <div class="govuk-body">
+            <a class="govuk-back-link"
+               href=""
+               hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}"
+               hx-target="closest [data-action-panel-form]"
+               hx-swap="innerHTML show:#accordion-create-lpa-heading-2:top">Back</a>
+            <div class="app-!-float-right">{{ .SubType }} {{ .UID }}</div>
+        </div>
+
+        <h1 class="govuk-heading-m">{{ .Title }}</h1>
+
+        <form class="form app-form--compact"
+              method="POST"
+              hx-post="{{ prefix (printf "/update-instructions-preferences?id=%d&caseId=%d&caseType=%s%s" .DonorId .CaseId .FlowQuery) }}"
+              hx-target="closest [data-action-panel-form]"
+              hx-swap="innerHTML">
+
+            {{ template "form-content" . }}
+
+            <div class="govuk-button-group govuk-!-padding-top-2">
+                <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
+                <a class="govuk-link govuk-link--no-visited-state"
+                   href=""
+                   hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}"
+                   hx-target="closest [data-action-panel-form]"
+                   hx-swap="innerHTML show:#accordion-create-lpa-heading-2:top">Cancel</a>
+            </div>
+        </form>
+    </div>
+{{ end }}
+
+{{ define "title" }}{{ if .Error.Any }}Error: {{ end }}{{ .Title }}{{ end }}
+
+{{ define "main" }}
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            {{ template "error-summary" .Error }}
+
+            <div class="govuk-body">
+                <a href="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}" class="govuk-back-link">Back</a>
+                <div class="app-!-float-right">{{ .SubType }} {{ .UID }}</div>
+            </div>
+
+            <h1 class="govuk-heading-l">{{ .Title }}</h1>
+
+            <form class="form app-form--compact" method="POST">
+
+                {{ template "form-content" . }}
+
+                <div class="govuk-button-group govuk-!-padding-top-2">
+                    <button class="govuk-button" data-module="govuk-button" type="submit" data-disable-after-click="true">Save</button>
+                    <a class="govuk-link govuk-link--no-visited-state" href="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{{ end }}
+
+{{ define "form-content" }}
+    <input type="hidden" name="xsrfToken" value="{{ .XSRFToken }}"/>
+    {{ template "textarea" (field "preferences" "Preferences (guidance)" .InstructionsAndPreferences.Preferences .Error.Field.preferences) }}
+    {{ template "textarea" (field "instructions" "Instructions (restrictions and conditions)" .InstructionsAndPreferences.Instructions .Error.Field.instructions) }}
+    {{ template "textarea" (field "additionalInformation" "Additional information (only for part 12 of LPA002 for 2007/2009 forms)" .InstructionsAndPreferences.AdditionalInformation .Error.Field.additionalInformation) }}
+{{ end }}
