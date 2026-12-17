@@ -3,7 +3,9 @@ package server
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/sirius"
@@ -103,4 +105,138 @@ func TestGetUpdateInstructionsPreferencesBadQuery(t *testing.T) {
 			assert.NotNil(t, err)
 		})
 	}
+}
+
+func TestPostUpdateInstructionsPreferences(t *testing.T) {
+	tests := []struct {
+		name        string
+		htmxRequest bool
+		swap        string
+		error       error
+		redirect    string
+	}{
+		{
+			name:        "Submit",
+			htmxRequest: false,
+			redirect:    "/update-lpa?id=1&caseId=2#accordion-create-lpa-heading-2",
+		},
+		{
+			name:        "Submit API Failure",
+			htmxRequest: false,
+			error:       errExample,
+		},
+		{
+			name:        "Submit htmx request",
+			htmxRequest: true,
+			swap:        "innerHTML show:#accordion-create-lpa-heading-2:top",
+			redirect:    "/update-lpa?id=1&caseId=2#accordion-create-lpa-heading-2",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+
+			mockLpa := sirius.Lpa{
+				ID: 2,
+			}
+			client := &mockUpdateInstructionsPreferencesClient{}
+			client.
+				On("Lpa", mock.Anything, 2).
+				Return(mockLpa, nil)
+			client.
+				On("UpdateInstructionsPreferences", mock.Anything, 2, sirius.InstructionsPreferences{
+					Preferences:           "Test preferences",
+					Instructions:          "Test instructions",
+					AdditionalInformation: "Test additional info",
+				}).
+				Return(tc.error)
+
+			template := &mockTemplate{}
+			if tc.htmxRequest {
+				template.
+					On("Func", mock.Anything, updateInstructionsPreferencesData{
+						FlowQuery:    "",
+						DonorId:      1,
+						CaseId:       2,
+						Title:        "Add preferences and instructions",
+						IsPartial:    true,
+						HtmxSwap:     tc.swap,
+						HtmxRedirect: tc.redirect,
+						InstructionsAndPreferences: sirius.InstructionsPreferences{
+							Preferences:           "",
+							Instructions:          "",
+							AdditionalInformation: "",
+						},
+					}).
+					Return(nil)
+			}
+
+			form := url.Values{
+				"instructions":          {"Test instructions"},
+				"preferences":           {"Test preferences"},
+				"additionalInformation": {"Test additional info"},
+			}
+
+			r, _ := http.NewRequest(http.MethodPost, "/update-instructions-preferences?id=1&caseId=2", strings.NewReader(form.Encode()))
+			r.Header.Add("Content-Type", formUrlEncoded)
+
+			if tc.htmxRequest {
+				r.Header.Add("HX-Request", "true")
+			}
+			w := httptest.NewRecorder()
+
+			err := UpdateInstructionsPreferences(client, template.Func)(w, r)
+			resp := w.Result()
+
+			expectedErr := tc.error
+			if expectedErr == nil && !tc.htmxRequest {
+				expectedErr = RedirectError(tc.redirect)
+			}
+			assert.Equal(t, expectedErr, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			mock.AssertExpectationsForObjects(t, client, template)
+		})
+	}
+}
+
+func TestPostUpdateInstructionsPreferencesValidationError(t *testing.T) {
+	client := &mockUpdateInstructionsPreferencesClient{}
+	client.
+		On("Lpa", mock.Anything, 2).
+		Return(sirius.Lpa{ID: 2}, nil)
+	client.
+		On("UpdateInstructionsPreferences", mock.Anything, 2, sirius.InstructionsPreferences{
+			Instructions:          "Test instructions",
+			AdditionalInformation: "Test additional info",
+		}).
+		Return(sirius.ValidationError{Field: sirius.FieldErrors{
+			"preferences": {"required": "This field is required"},
+		}})
+
+	template := &mockTemplate{}
+	template.
+		On("Func", mock.Anything, updateInstructionsPreferencesData{
+			DonorId: 1,
+			CaseId:  2,
+			Error: sirius.ValidationError{
+				Field: sirius.FieldErrors{
+					"preferences": {"required": "This field is required"},
+				},
+			},
+			Title: "Add preferences and instructions",
+		}).
+		Return(nil)
+
+	form := url.Values{
+		"instructions":          {"Test instructions"},
+		"additionalInformation": {"Test additional info"},
+	}
+
+	r, _ := http.NewRequest(http.MethodPost, "/update-instructions-preferences?id=1&caseId=2", strings.NewReader(form.Encode()))
+	r.Header.Add("Content-Type", formUrlEncoded)
+	w := httptest.NewRecorder()
+
+	err := UpdateInstructionsPreferences(client, template.Func)(w, r)
+	assert.Nil(t, err)
+	mock.AssertExpectationsForObjects(t, client, template)
 }

@@ -938,6 +938,61 @@ func TestPostUpdateLpaUpdateReplacementAttorney(t *testing.T) {
 	}
 }
 
+func TestPostUpdateLpaLockedCheckboxesOverrideMissingFormValues(t *testing.T) {
+	lockedLpa := sirius.Lpa{
+		Case:                       sirius.Case{ID: 456},
+		ApplicationHasGuidance:     shared.BoolPtr(true),
+		ApplicationHasRestrictions: shared.BoolPtr(true),
+		Preferences:                "Some preferences",
+		Instructions:               "Some instructions",
+	}
+
+	client := &mockUpdateLpaClient{}
+	client.
+		On("Person", mock.Anything, 123).
+		Return(sirius.Person{Firstname: "Firstname", Surname: "Surname"}, nil)
+	client.
+		On("Lpa", mock.Anything, 456).
+		Return(lockedLpa, nil).
+		Twice()
+	client.
+		On("GetUserDetails", mock.Anything).
+		Return(OPGUser, nil)
+	client.
+		On("UpdateLpa", mock.Anything, 456, sirius.Lpa{
+			Case: sirius.Case{
+				CaseAttorneyJointly:                       shared.BoolPtr(false),
+				CaseAttorneyJointlyAndJointlyAndSeverally: shared.BoolPtr(false),
+				CaseAttorneyJointlyAndSeverally:           shared.BoolPtr(false),
+				CaseAttorneySingular:                      shared.BoolPtr(false),
+				PaymentByCheque:                           shared.BoolPtr(false),
+				SubType:                                   "pfa",
+			},
+			AnyOtherInfo:                     shared.BoolPtr(false),
+			ApplicationHasContinuationSheets: shared.BoolPtr(false),
+			ApplicationHasGuidance:           shared.BoolPtr(true),
+			ApplicationHasRestrictions:       shared.BoolPtr(true),
+			PaymentByDebitCreditCard:         shared.BoolPtr(false),
+			PaymentRemission:                 shared.BoolPtr(false),
+			RepeatApplication:                shared.BoolPtr(false),
+		}).
+		Return(nil)
+
+	template := &mockTemplate{}
+	template.On("Func", mock.Anything, mock.Anything).Return(nil)
+
+	form := url.Values{"caseSubtype": {"pfa"}}
+
+	r, _ := http.NewRequest(http.MethodPost, "/?id=123&caseId=456", strings.NewReader(form.Encode()))
+	r.Header.Add("Content-Type", formUrlEncoded)
+	w := httptest.NewRecorder()
+
+	err := UpdateLpa(client, template.Func)(w, r)
+
+	assert.Nil(t, err)
+	mock.AssertExpectationsForObjects(t, client, template)
+}
+
 func TestPostUpdateLpaUpdateReplacementAttorneyBadId(t *testing.T) {
 	client := &mockUpdateLpaClient{}
 	client.
@@ -1055,6 +1110,7 @@ func TestPostUpdateLpaErrorWhenAttorneyRadioSelected(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 	mock.AssertExpectationsForObjects(t, client, template)
 }
+
 func TestGetUpdateLpaBadQuery(t *testing.T) {
 	testCases := map[string]string{
 		"bad-case-id": "/?id=123&caseId=test",
