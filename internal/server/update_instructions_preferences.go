@@ -56,7 +56,7 @@ func UpdateInstructionsPreferences(client UpdateInstructionsPreferencesClient, t
 			CaseId:    caseId,
 			DonorId:   donorId,
 			FlowQuery: getFlowQuery(r),
-			SubType:   strings.ToUpper(lpa.Case.SubType),
+			SubType:   strings.ToUpper(lpa.SubType),
 			UID:       lpa.Case.UID,
 			IsPartial: r.Header.Get("HX-Request") == "true",
 			Title:     "Add preferences and instructions",

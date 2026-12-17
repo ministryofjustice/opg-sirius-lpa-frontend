@@ -48,7 +48,7 @@ func InstructionsPreferences(client InstructionsPreferencesClient, tmpl template
 			XSRFToken: ctx.XSRFToken,
 			CaseId:    caseId,
 			DonorId:   donorId,
-			SubType:   strings.ToUpper(lpa.Case.SubType),
+			SubType:   strings.ToUpper(lpa.SubType),
 			UID:       lpa.Case.UID,
 			FlowQuery: getFlowQuery(r),
 			IsPartial: r.Header.Get("HX-Request") == "true",
