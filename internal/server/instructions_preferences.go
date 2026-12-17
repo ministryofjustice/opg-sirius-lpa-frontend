@@ -49,7 +49,7 @@ func InstructionsPreferences(client InstructionsPreferencesClient, tmpl template
 			CaseId:    caseId,
 			DonorId:   donorId,
 			SubType:   strings.ToUpper(lpa.SubType),
-			UID:       lpa.Case.UID,
+			UID:       lpa.UID,
 			FlowQuery: getFlowQuery(r),
 			IsPartial: r.Header.Get("HX-Request") == "true",
 			Title:     "View preferences and instructions",

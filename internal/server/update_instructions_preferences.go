@@ -57,7 +57,7 @@ func UpdateInstructionsPreferences(client UpdateInstructionsPreferencesClient, t
 			DonorId:   donorId,
 			FlowQuery: getFlowQuery(r),
 			SubType:   strings.ToUpper(lpa.SubType),
-			UID:       lpa.Case.UID,
+			UID:       lpa.UID,
 			IsPartial: r.Header.Get("HX-Request") == "true",
 			Title:     "Add preferences and instructions",
 			InstructionsAndPreferences: sirius.InstructionsPreferences{
