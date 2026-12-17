@@ -25,6 +25,8 @@ func TestGetInstructionsPreferences(t *testing.T) {
 		t.Run("Is Htmx: "+strconv.FormatBool(isHtmxRequest), func(t *testing.T) {
 			mockLpa := sirius.Lpa{
 				ID:                    2,
+				UID:                   "7000-0000-0000",
+				SubType:               "pfa",
 				Preferences:           "Test preferences",
 				Instructions:          "Test instructions",
 				AdditionalInformation: "Test additional info",
@@ -39,6 +41,8 @@ func TestGetInstructionsPreferences(t *testing.T) {
 				On("Func", mock.Anything, instructionsPreferencesData{
 					DonorId:   1,
 					CaseId:    2,
+					UID:       "7000-0000-0000",
+					SubType:   "PFA",
 					Title:     "View preferences and instructions",
 					IsPartial: isHtmxRequest,
 					InstructionsAndPreferences: sirius.InstructionsPreferences{

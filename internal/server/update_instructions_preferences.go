@@ -3,6 +3,7 @@ package server
 import (
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/ministryofjustice/opg-go-common/template"
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/sirius"
@@ -22,6 +23,8 @@ type updateInstructionsPreferencesData struct {
 
 	CaseId       int
 	DonorId      int
+	SubType      string
+	UID          string
 	Title        string
 	HtmxRedirect string
 	HtmxSwap     string
@@ -53,6 +56,8 @@ func UpdateInstructionsPreferences(client UpdateInstructionsPreferencesClient, t
 			CaseId:    caseId,
 			DonorId:   donorId,
 			FlowQuery: getFlowQuery(r),
+			SubType:   strings.ToUpper(lpa.Case.SubType),
+			UID:       lpa.Case.UID,
 			IsPartial: r.Header.Get("HX-Request") == "true",
 			Title:     "Add preferences and instructions",
 			InstructionsAndPreferences: sirius.InstructionsPreferences{

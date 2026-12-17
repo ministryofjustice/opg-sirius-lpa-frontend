@@ -32,6 +32,8 @@ func TestGetUpdateInstructionsPreferences(t *testing.T) {
 		t.Run("Is Htmx: "+strconv.FormatBool(isHtmxRequest), func(t *testing.T) {
 			mockLpa := sirius.Lpa{
 				ID:                    2,
+				UID:                   "7000-0000-0000",
+				SubType:               "pfa",
 				Preferences:           "Test preferences",
 				Instructions:          "Test instructions",
 				AdditionalInformation: "Test additional info",
@@ -46,6 +48,8 @@ func TestGetUpdateInstructionsPreferences(t *testing.T) {
 				On("Func", mock.Anything, updateInstructionsPreferencesData{
 					DonorId:   1,
 					CaseId:    2,
+					UID:       "7000-0000-0000",
+					SubType:   "PFA",
 					Title:     "Add preferences and instructions",
 					IsPartial: isHtmxRequest,
 					InstructionsAndPreferences: sirius.InstructionsPreferences{
@@ -135,9 +139,10 @@ func TestPostUpdateInstructionsPreferences(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-
 			mockLpa := sirius.Lpa{
-				ID: 2,
+				ID:      2,
+				UID:     "7000-0000-0000",
+				SubType: "PFA",
 			}
 			client := &mockUpdateInstructionsPreferencesClient{}
 			client.
@@ -158,6 +163,8 @@ func TestPostUpdateInstructionsPreferences(t *testing.T) {
 						FlowQuery:    "",
 						DonorId:      1,
 						CaseId:       2,
+						SubType:      "PFA",
+						UID:          "7000-0000-0000",
 						Title:        "Add preferences and instructions",
 						IsPartial:    true,
 						HtmxSwap:     tc.swap,

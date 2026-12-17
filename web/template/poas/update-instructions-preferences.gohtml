@@ -14,11 +14,14 @@
 
         {{ template "error-summary" .Error }}
 
-        <a class="govuk-back-link"
-           href=""
-           hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}"
-           hx-target="closest [data-action-panel-form]"
-           hx-swap="innerHTML show:#accordion-create-lpa-heading-2:top">Back</a>
+        <div class="govuk-body">
+            <a class="govuk-back-link"
+               href=""
+               hx-get="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}"
+               hx-target="closest [data-action-panel-form]"
+               hx-swap="innerHTML show:#accordion-create-lpa-heading-2:top">Back</a>
+            <div class="app-!-float-right">{{ .SubType }} {{ .UID }}</div>
+        </div>
 
         <h1 class="govuk-heading-m">{{ .Title }}</h1>
 
@@ -49,7 +52,10 @@
         <div class="govuk-grid-column-two-thirds">
             {{ template "error-summary" .Error }}
 
-            <a href="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}" class="govuk-back-link">Back</a>
+            <div class="govuk-body">
+                <a href="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}" class="govuk-back-link">Back</a>
+                <div class="app-!-float-right">{{ .SubType }} {{ .UID }}</div>
+            </div>
 
             <h1 class="govuk-heading-l">{{ .Title }}</h1>
 

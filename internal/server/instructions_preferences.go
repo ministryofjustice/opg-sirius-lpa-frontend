@@ -2,6 +2,7 @@ package server
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/ministryofjustice/opg-go-common/template"
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/sirius"
@@ -17,6 +18,8 @@ type instructionsPreferencesData struct {
 
 	CaseId    int
 	DonorId   int
+	SubType   string
+	UID       string
 	Title     string
 	IsPartial bool
 	FlowQuery string
@@ -45,6 +48,8 @@ func InstructionsPreferences(client InstructionsPreferencesClient, tmpl template
 			XSRFToken: ctx.XSRFToken,
 			CaseId:    caseId,
 			DonorId:   donorId,
+			SubType:   strings.ToUpper(lpa.Case.SubType),
+			UID:       lpa.Case.UID,
 			FlowQuery: getFlowQuery(r),
 			IsPartial: r.Header.Get("HX-Request") == "true",
 			Title:     "View preferences and instructions",
