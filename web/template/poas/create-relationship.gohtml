@@ -13,7 +13,7 @@
       {{ template "success-banner" "You have successfully created a relationship." }}
     {{ end }}
 
-    <h1 class="govuk-heading-m">Create Relationship</h1>
+    <h1 class="govuk-heading-m app-!-embedded-hide">Create Relationship</h1>
 
     <form class="form" method="POST"
           hx-post="{{ prefix (printf "/create-relationship?id=%d&entity=%s" .DonorID .EntityType) }}"

@@ -11,7 +11,7 @@
       {{ template "success-banner" "You have successfully added a complaint." }}
     {{ end }}
 
-    <h1 class="govuk-heading-m">Add Complaint</h1>
+    <h1 class="govuk-heading-m app-!-embedded-hide">Add Complaint</h1>
 
     <form class="form" method="POST"
           hx-post="{{ prefix (printf "/create-complaint?id=%d&case=%s" .CaseId .CaseType) }}"
