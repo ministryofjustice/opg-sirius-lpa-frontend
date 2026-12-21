@@ -516,27 +516,27 @@ func TestGetActionPanelNoDonorID(t *testing.T) {
 				},
 				{
 					Label:    "Create donor",
-					URL:      "/create-donor?id=0&entity=person",
+					URL:      "/create-donor",
 					IconName: "aw-create-person",
 					Disabled: false,
 				},
 				{
 					Label:    "Create epa case",
-					URL:      "/create-epa?id=0",
+					URL:      "",
 					IconName: "aw-create-case",
-					Disabled: false,
+					Disabled: true,
 				},
 				{
 					Label:    "Create lpa case",
-					URL:      "/create-lpa?id=0",
+					URL:      "",
 					IconName: "aw-create-case",
-					Disabled: false,
+					Disabled: true,
 				},
 				{
 					Label:    "Create warning",
-					URL:      "/create-warning?id=0&entity=person",
+					URL:      "",
 					IconName: "aw-create-warning",
-					Disabled: false,
+					Disabled: true,
 				},
 				{
 					Label:    "Edit case",
@@ -546,9 +546,9 @@ func TestGetActionPanelNoDonorID(t *testing.T) {
 				},
 				{
 					Label:    "Edit donor",
-					URL:      "/update-donor?id=0&entity=person",
+					URL:      "",
 					IconName: "aw-edit-person",
-					Disabled: false,
+					Disabled: true,
 				},
 				{
 					Label:    "Fees",
@@ -558,9 +558,9 @@ func TestGetActionPanelNoDonorID(t *testing.T) {
 				},
 				{
 					Label:    "New event",
-					URL:      "/create-event?id=0&entity=person",
+					URL:      "",
 					IconName: "aw-new-event",
-					Disabled: false,
+					Disabled: true,
 				},
 				{
 					Label:    "New task",
@@ -588,13 +588,13 @@ func TestGetActionPanelNoDonorID(t *testing.T) {
 				},
 				{
 					Label:    "Create relationship",
-					URL:      "/create-relationship?id=0&entity=person",
+					URL:      "",
 					IconName: "aw-relationship",
-					Disabled: false,
+					Disabled: true,
 				},
 				{
 					Label:    "Delete relationship",
-					URL:      "/delete-relationship?id=0",
+					URL:      "",
 					IconName: "icon-minus",
 					Disabled: true,
 				},
@@ -606,19 +606,19 @@ func TestGetActionPanelNoDonorID(t *testing.T) {
 				},
 				{
 					Label:    "Link record",
-					URL:      "/link-person?id=0",
+					URL:      "",
 					IconName: "aw-link",
 					Disabled: true,
 				},
 				{
 					Label:    "MI reporting",
-					URL:      "/mi-reporting?donorId=0",
+					URL:      "/mi-reporting",
 					IconName: "aw-mi",
 					Disabled: false,
 				},
 				{
 					Label:    "Unlink record",
-					URL:      "/unlink-person?id=0",
+					URL:      "",
 					IconName: "aw-unlink",
 					Disabled: true,
 				},

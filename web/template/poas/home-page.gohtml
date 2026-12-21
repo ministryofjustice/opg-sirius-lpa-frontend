@@ -1,0 +1,15 @@
+{{ template "page" . }}
+
+{{ define "title" }}Home Page{{ end }}
+
+{{ define "container-classes" }} app-!-max-full-width govuk-!-padding-left-5{{ end }}
+
+{{ define "sirius-header" }}
+    {{ template "siriusHeader" . }}
+{{ end }}
+
+{{ define "action-panel-wrapper-block" }}
+    {{ template "action-panel-wrapper" . }}
+{{ end }}
+
+{{ define "main" }}Home page goes here.{{ end }}

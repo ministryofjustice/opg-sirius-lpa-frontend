@@ -102,6 +102,7 @@ type Client interface {
 	GetLpaDetailsClient
 	GetLpaHistoryClient
 	GetPaymentsClient
+	HomePageClient
 	InvestigationHoldClient
 	LinkPersonClient
 	ManageAttorneysClient
@@ -213,6 +214,7 @@ func New(logger *slog.Logger, client Client, templates template.Templates, prefi
 	mux.Handle("/delete-note", wrap(DeleteNote(client, templates.Get("delete-note.gohtml"))))
 	mux.Handle("/delete-payment", wrap(DeletePayment(client, templates.Get("delete-payment.gohtml"))))
 	mux.Handle("/delete-relationship", wrap(DeleteRelationship(client, templates.Get("delete-relationship.gohtml"))))
+	mux.Handle("/home", wrap(HomePage(client, templates.Get("home-page.gohtml"))))
 	mux.Handle("/donor/{id}", wrap(CasePage(client, templates.Get("case-page.gohtml"))))
 	mux.Handle("/donor/{donorId}/details", wrap(DonorDetails(client, templates.Get("donor-details.gohtml"))))
 	mux.Handle("/donor/{id}/documents", wrap(DocumentList(client, templates.Get("documents.gohtml"))))
