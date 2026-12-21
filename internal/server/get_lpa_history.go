@@ -63,10 +63,7 @@ var donorFieldOrder = []string{
 var lpaFieldOrder = []string{
 	"applicationType",
 	"onlineLpaId",
-	"caseAttorneySingular",
-	"caseAttorneyJointly",
-	"caseAttorneyJointlyAndSeverally",
-	"caseAttorneyJointlyAndJointlyAndSeverally",
+	"appointmentType",
 	"attorneyActDecisions",
 	"lifeSustainingTreatment",
 	"applicationHasRestrictions",
@@ -157,8 +154,7 @@ func GetLpaHistory(client GetLpaHistoryClient, tmpl template.Template) Handler {
 				return err
 			}
 
-			normaliseComplaintTitleChanges(eventsData.Events)
-			normaliseFeeDecisionChanges(eventsData.Events)
+			normaliseEvents(eventsData.Events)
 
 			data.Events = eventsData.Events
 			data.EventFilterData = eventsData.Metadata.SourceTypes
@@ -249,8 +245,7 @@ func GetLpaHistory(client GetLpaHistoryClient, tmpl template.Template) Handler {
 				return err
 			}
 
-			normaliseComplaintTitleChanges(eventsData.Events)
-			normaliseFeeDecisionChanges(eventsData.Events)
+			normaliseEvents(eventsData.Events)
 
 			data.TotalFilteredEvents = eventsData.Total
 			data.Events = eventsData.Events
@@ -261,19 +256,85 @@ func GetLpaHistory(client GetLpaHistoryClient, tmpl template.Template) Handler {
 	}
 }
 
-func normaliseComplaintTitleChanges(events []sirius.LpaEvent) {
+func normaliseEvents(events []sirius.LpaEvent) {
 	for i, event := range events {
-		if event.SourceType == shared.LpaEventSourceTypeComplaint {
-			changes, isMap := event.Changes.(map[string]interface{})
-			if isMap {
-				title, hasTitle := changes["title"]
-				if hasTitle {
-					changes["title"] = normaliseChange(title)
-				}
-				events[i].Changes = changes
+		changes, isMap := event.Changes.(map[string]interface{})
+		if !isMap {
+			continue
+		}
+
+		switch event.SourceType {
+		case shared.LpaEventSourceTypeFeeDecision:
+			if event.Type != "UPD" {
+				continue
 			}
+			normaliseFeeDecisionChanges(changes)
+		case shared.LpaEventSourceTypeComplaint:
+			normaliseComplaintTitleChanges(changes)
+		case shared.LpaEventSourceTypeLpa:
+			normaliseLpaChanges(changes)
+		default:
+		}
+
+		events[i].Changes = changes
+	}
+}
+
+var appointmentTypeFieldsMap = map[string]string{
+	"caseAttorneySingular":                      "One attorney appointed",
+	"caseAttorneyJointly":                       "Jointly",
+	"caseAttorneyJointlyAndSeverally":           "Jointly and severally",
+	"caseAttorneyJointlyAndJointlyAndSeverally": "Jointly for some decisions, jointly and severally for others",
+}
+
+func normaliseLpaChanges(changes map[string]interface{}) map[string]interface{} {
+	var oldVal, newVal string
+
+	for field, mappedName := range appointmentTypeFieldsMap {
+		value, ok := changes[field]
+		if !ok {
+			continue
+		}
+
+		switch v := value.(type) {
+		case []interface{}:
+			if len(v) > 0 {
+				if b, ok := v[0].(bool); ok && b {
+					oldVal = mappedName
+					continue
+				}
+			}
+			if len(v) > 1 {
+				if b, ok := v[1].(bool); ok && b {
+					newVal = mappedName
+					continue
+				}
+			}
+		case map[string]interface{}:
+			if b, ok := v["1"].(bool); ok && b {
+				newVal = mappedName
+			}
+		default:
+			continue
 		}
 	}
+
+	if oldVal != "" && newVal != "" {
+		changes["appointmentType"] = []interface{}{oldVal, newVal}
+	} else if newVal != "" {
+		changes["appointmentType"] = map[string]interface{}{"1": newVal}
+	}
+
+	return changes
+}
+
+func normaliseComplaintTitleChanges(changes map[string]interface{}) map[string]interface{} {
+	title, hasTitle := changes["title"]
+	if hasTitle {
+		changes["title"] = normaliseChange(title)
+	}
+
+	return changes
 }
 
 func normaliseChange(v interface{}) FieldChange {
@@ -305,26 +366,15 @@ func normaliseChange(v interface{}) FieldChange {
 
 var feeDecisionChangeFields = []string{"decisionType", "decisionDate", "decisionReason"}
 
-func normaliseFeeDecisionChanges(events []sirius.LpaEvent) {
-	for i, event := range events {
-		if event.SourceType != shared.LpaEventSourceTypeFeeDecision || event.Type != "UPD" {
-			continue
+func normaliseFeeDecisionChanges(changes map[string]interface{}) map[string]interface{} {
+	for _, field := range feeDecisionChangeFields {
+		value, hasField := changes[field]
+		if hasField {
+			changes[field] = normaliseFeeDecisionChange(value)
 		}
-
-		changes, isMap := event.Changes.(map[string]interface{})
-		if !isMap {
-			continue
-		}
-
-		for _, field := range feeDecisionChangeFields {
-			value, hasField := changes[field]
-			if hasField {
-				changes[field] = normaliseFeeDecisionChange(value)
-			}
-		}
-
-		events[i].Changes = changes
 	}
+
+	return changes
 }
 
 func normaliseFeeDecisionChange(v interface{}) FieldChange {
