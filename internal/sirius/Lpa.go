@@ -25,6 +25,9 @@ type Lpa struct {
 	PaymentRemission                          *bool      `json:"paymentRemission,omitempty"`
 	RepeatApplication                         *bool      `json:"repeatApplication,omitempty"`
 	RepeatApplicationReference                string     `json:"repeatApplicationReference"`
+	Instructions                              string     `json:"instructions,omitempty"`
+	Preferences                               string     `json:"preferences,omitempty"`
+	AdditionalInformation                     string     `json:"additionalInfoOldForms,omitempty"`
 }
 
 type LpaRequest struct {

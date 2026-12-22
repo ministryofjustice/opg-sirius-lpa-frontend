@@ -29,6 +29,11 @@ func (m *mockUpdateLpaClient) Lpa(ctx sirius.Context, id int) (sirius.Lpa, error
 	return args.Get(0).(sirius.Lpa), args.Error(1)
 }
 
+func (m *mockUpdateLpaClient) GetUserDetails(ctx sirius.Context) (sirius.User, error) {
+	args := m.Called(ctx)
+	return args.Get(0).(sirius.User), args.Error(1)
+}
+
 func (m *mockUpdateLpaClient) UpdateLpa(ctx sirius.Context, caseID int, lpa sirius.Lpa) error {
 	args := m.Called(ctx, caseID, lpa)
 	return args.Error(0)
@@ -49,6 +54,23 @@ func (m *mockUpdateLpaClient) UpdateTrustCorporation(ctx sirius.Context, trustCo
 	return args.Error(0)
 }
 
+var OPGUser = sirius.User{ID: 66, DisplayName: "Test", Roles: []string{"OPG User"}}
+var InstructionsUser = sirius.User{ID: 67, DisplayName: "Test", Roles: []string{"Add instructions & preferences"}}
+
+func setupMocks(client *mock.Mock, user sirius.User, lpa sirius.Lpa) {
+	client.
+		On("Person", mock.Anything, 123).
+		Return(sirius.Person{Firstname: "Firstname", Surname: "Surname"}, nil)
+
+	client.
+		On("GetUserDetails", mock.Anything).
+		Return(user, nil)
+
+	client.
+		On("Lpa", mock.Anything, 456).
+		Return(lpa, nil)
+}
+
 func TestGetUpdateLpa(t *testing.T) {
 	for _, tc := range []struct {
 		formValue string
@@ -61,12 +83,7 @@ func TestGetUpdateLpa(t *testing.T) {
 	} {
 		t.Run(tc.formValue, func(t *testing.T) {
 			client := &mockUpdateLpaClient{}
-			client.
-				On("Person", mock.Anything, 123).
-				Return(sirius.Person{Firstname: "Firstname", Surname: "Surname"}, nil)
-			client.
-				On("Lpa", mock.Anything, 456).
-				Return(tc.lpa, nil)
+			setupMocks(&client.Mock, OPGUser, tc.lpa)
 
 			template := &mockTemplate{}
 			template.
@@ -123,12 +140,7 @@ func TestGetUpdateLpaWithTrustCorporations(t *testing.T) {
 
 			lpa := sirius.Lpa{Case: sirius.Case{TrustCorporations: []sirius.TrustCorporation{trustCorporation}}}
 			client := &mockUpdateLpaClient{}
-			client.
-				On("Person", mock.Anything, 123).
-				Return(sirius.Person{Firstname: "Firstname", Surname: "Surname"}, nil)
-			client.
-				On("Lpa", mock.Anything, 456).
-				Return(lpa, nil)
+			setupMocks(&client.Mock, OPGUser, lpa)
 
 			data := lpaData{
 				AllowNewNotifiedPerson: true,
@@ -173,6 +185,9 @@ func TestUpdateLpaWhenLpaErrors(t *testing.T) {
 		On("Person", mock.Anything, 123).
 		Return(sirius.Person{}, nil)
 	client.
+		On("GetUserDetails", mock.Anything).
+		Return(OPGUser, nil)
+	client.
 		On("Lpa", mock.Anything, 456).
 		Return(sirius.Lpa{}, errExample)
 
@@ -210,13 +225,7 @@ func TestPostUpdateLpaApplicantAndLifeSustainingTreatmentFields(t *testing.T) {
 	}
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(sirius.Lpa{}, nil).
-		Twice()
+	setupMocks(&client.Mock, OPGUser, sirius.Lpa{})
 	client.
 		On("UpdateLpa", mock.Anything, 456, lpa).
 		Return(nil)
@@ -277,12 +286,7 @@ func TestPostUpdateLpaAttorneySignatureDates(t *testing.T) {
 	}
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(existingLpa, nil)
+	setupMocks(&client.Mock, OPGUser, existingLpa)
 	client.
 		On("UpdateLpa", mock.Anything, 456, submittedLpa).
 		Return(nil)
@@ -343,12 +347,7 @@ func TestPostUpdateLpaReplacementAttorneySignatureDates(t *testing.T) {
 	}
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(existingLpa, nil)
+	setupMocks(&client.Mock, OPGUser, existingLpa)
 	client.
 		On("UpdateLpa", mock.Anything, 456, submittedLpa).
 		Return(nil)
@@ -409,12 +408,7 @@ func TestPostUpdateLpaTrustCorporationSignatureDates(t *testing.T) {
 	}
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(existingLpa, nil)
+	setupMocks(&client.Mock, OPGUser, existingLpa)
 	client.
 		On("UpdateLpa", mock.Anything, 456, submittedLpa).
 		Return(nil)
@@ -475,12 +469,7 @@ func TestPostUpdateLpaAttorneySignatureDatesError(t *testing.T) {
 	}
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(existingLpa, nil)
+	setupMocks(&client.Mock, OPGUser, existingLpa)
 	client.
 		On("UpdateLpa", mock.Anything, 456, submittedLpa).
 		Return(nil)
@@ -536,12 +525,7 @@ func TestPostUpdateLpaReplacementAttorneySignatureDatesError(t *testing.T) {
 	}
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(existingLpa, nil)
+	setupMocks(&client.Mock, OPGUser, existingLpa)
 	client.
 		On("UpdateLpa", mock.Anything, 456, submittedLpa).
 		Return(nil)
@@ -597,12 +581,7 @@ func TestPostUpdateLpaTrustCorporationSignatureDatesError(t *testing.T) {
 	}
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(existingLpa, nil)
+	setupMocks(&client.Mock, OPGUser, existingLpa)
 	client.
 		On("UpdateLpa", mock.Anything, 456, submittedLpa).
 		Return(nil)
@@ -652,13 +631,7 @@ func TestPostUpdateLpaWhenValidationError(t *testing.T) {
 	}
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(existingLpa, nil).
-		Once()
+	setupMocks(&client.Mock, OPGUser, existingLpa)
 	client.
 		On("UpdateLpa", mock.Anything, 456, submittedLpa).
 		Return(expectedError)
@@ -720,12 +693,7 @@ func TestPostUpdateLpaUpdateAttorney(t *testing.T) {
 			}
 
 			client := &mockUpdateLpaClient{}
-			client.
-				On("Person", mock.Anything, 123).
-				Return(sirius.Person{Firstname: "Firstname", Surname: "Surname"}, nil)
-			client.
-				On("Lpa", mock.Anything, 456).
-				Return(existingLpa, nil)
+			setupMocks(&client.Mock, OPGUser, existingLpa)
 			client.
 				On("UpdateLpa", mock.Anything, 456, submittedLpa).
 				Return(nil)
@@ -768,6 +736,9 @@ func TestPostUpdateLpaUpdateAttorneyBadId(t *testing.T) {
 	client.
 		On("UpdateLpa", mock.Anything, 456, mock.Anything).
 		Return(nil)
+	client.
+		On("GetUserDetails", mock.Anything).
+		Return(OPGUser, nil)
 
 	form := url.Values{"updateAttorney": {"not-a-number"}}
 	r, _ := http.NewRequest(http.MethodPost, "/?id=123&caseId=456", strings.NewReader(form.Encode()))
@@ -791,6 +762,9 @@ func TestPostUpdateLpaUpdateTrustCorporationBadId(t *testing.T) {
 				On("Lpa", mock.Anything, 2).
 				Return(sirius.Lpa{Case: sirius.Case{ID: 2}}, nil).
 				Twice()
+			client.
+				On("GetUserDetails", mock.Anything).
+				Return(OPGUser, nil)
 			client.
 				On("UpdateLpa", mock.Anything, 2, mock.Anything).
 				Return(nil)
@@ -849,12 +823,7 @@ func TestPostUpdateLpaUpdateReplacementAttorney(t *testing.T) {
 			}
 
 			client := &mockUpdateLpaClient{}
-			client.
-				On("Person", mock.Anything, 123).
-				Return(sirius.Person{Firstname: "Firstname", Surname: "Surname"}, nil)
-			client.
-				On("Lpa", mock.Anything, 456).
-				Return(existingLpa, nil)
+			setupMocks(&client.Mock, OPGUser, existingLpa)
 			client.
 				On("UpdateLpa", mock.Anything, 456, submittedLpa).
 				Return(nil)
@@ -885,6 +854,61 @@ func TestPostUpdateLpaUpdateReplacementAttorney(t *testing.T) {
 	}
 }
 
+func TestPostUpdateLpaLockedCheckboxesOverrideMissingFormValues(t *testing.T) {
+	lockedLpa := sirius.Lpa{
+		Case:                       sirius.Case{ID: 456},
+		ApplicationHasGuidance:     shared.BoolPtr(true),
+		ApplicationHasRestrictions: shared.BoolPtr(true),
+		Preferences:                "Some preferences",
+		Instructions:               "Some instructions",
+	}
+
+	client := &mockUpdateLpaClient{}
+	client.
+		On("Person", mock.Anything, 123).
+		Return(sirius.Person{Firstname: "Firstname", Surname: "Surname"}, nil)
+	client.
+		On("Lpa", mock.Anything, 456).
+		Return(lockedLpa, nil).
+		Twice()
+	client.
+		On("GetUserDetails", mock.Anything).
+		Return(OPGUser, nil)
+	client.
+		On("UpdateLpa", mock.Anything, 456, sirius.Lpa{
+			Case: sirius.Case{
+				CaseAttorneyJointly:                       shared.BoolPtr(false),
+				CaseAttorneyJointlyAndJointlyAndSeverally: shared.BoolPtr(false),
+				CaseAttorneyJointlyAndSeverally:           shared.BoolPtr(false),
+				CaseAttorneySingular:                      shared.BoolPtr(false),
+				PaymentByCheque:                           shared.BoolPtr(false),
+				SubType:                                   "pfa",
+			},
+			AnyOtherInfo:                     shared.BoolPtr(false),
+			ApplicationHasContinuationSheets: shared.BoolPtr(false),
+			ApplicationHasGuidance:           shared.BoolPtr(true),
+			ApplicationHasRestrictions:       shared.BoolPtr(true),
+			PaymentByDebitCreditCard:         shared.BoolPtr(false),
+			PaymentRemission:                 shared.BoolPtr(false),
+			RepeatApplication:                shared.BoolPtr(false),
+		}).
+		Return(nil)
+
+	template := &mockTemplate{}
+	template.On("Func", mock.Anything, mock.Anything).Return(nil)
+
+	form := url.Values{"caseSubtype": {"pfa"}}
+
+	r, _ := http.NewRequest(http.MethodPost, "/?id=123&caseId=456", strings.NewReader(form.Encode()))
+	r.Header.Add("Content-Type", formUrlEncoded)
+	w := httptest.NewRecorder()
+
+	err := UpdateLpa(client, template.Func)(w, r)
+
+	assert.Nil(t, err)
+	mock.AssertExpectationsForObjects(t, client, template)
+}
+
 func TestPostUpdateLpaUpdateReplacementAttorneyBadId(t *testing.T) {
 	client := &mockUpdateLpaClient{}
 	client.
@@ -894,6 +918,9 @@ func TestPostUpdateLpaUpdateReplacementAttorneyBadId(t *testing.T) {
 		On("Lpa", mock.Anything, 456).
 		Return(sirius.Lpa{}, nil).
 		Twice()
+	client.
+		On("GetUserDetails", mock.Anything).
+		Return(OPGUser, nil)
 	client.
 		On("UpdateLpa", mock.Anything, 456, mock.Anything).
 		Return(nil)
@@ -913,12 +940,7 @@ func TestPostUpdateLpaErrorWhenAttorneyRadioSelected(t *testing.T) {
 	dateString := "2022-04-05"
 
 	client := &mockUpdateLpaClient{}
-	client.
-		On("Person", mock.Anything, 123).
-		Return(sirius.Person{Firstname: "Firstname", Surname: "Surname"}, nil)
-	client.
-		On("Lpa", mock.Anything, 456).
-		Return(sirius.Lpa{}, nil)
+	setupMocks(&client.Mock, OPGUser, sirius.Lpa{})
 
 	template := &mockTemplate{}
 	template.
@@ -996,6 +1018,7 @@ func TestPostUpdateLpaErrorWhenAttorneyRadioSelected(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 	mock.AssertExpectationsForObjects(t, client, template)
 }
+
 func TestGetUpdateLpaBadQuery(t *testing.T) {
 	testCases := map[string]string{
 		"bad-case-id": "/?id=123&caseId=test",
@@ -1024,6 +1047,7 @@ func TestPostUpdateLpaRedirects(t *testing.T) {
 		formKey     string
 		formValue   string
 		expectedErr error
+		user        *sirius.User
 	}{
 		{
 			name:        "Add attorney redirects",
@@ -1115,6 +1139,26 @@ func TestPostUpdateLpaRedirects(t *testing.T) {
 			formValue:   "111",
 			expectedErr: RedirectError("/update-trust-corporation?id=1&caseId=2&trustCorporationId=111&replacement=true"),
 		},
+		{
+			name:        "Update instructions and preferences redirects on instructions user",
+			formKey:     "addPreferences",
+			formValue:   "true",
+			expectedErr: RedirectError("/update-instructions-preferences?id=1&caseId=2"),
+			user:        &InstructionsUser,
+		},
+		{
+			name:        "View instructions and preferences redirects to form with instructions role",
+			formKey:     "viewPreferences",
+			formValue:   "true",
+			expectedErr: RedirectError("/update-instructions-preferences?id=1&caseId=2"),
+			user:        &InstructionsUser,
+		},
+		{
+			name:        "View instructions and preferences redirects to view details without instructions role",
+			formKey:     "viewPreferences",
+			formValue:   "true",
+			expectedErr: RedirectError("/instructions-preferences?id=1&caseId=2"),
+		},
 	}
 
 	flowCases := []struct {
@@ -1130,15 +1174,21 @@ func TestPostUpdateLpaRedirects(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			for _, flowCase := range flowCases {
 				t.Run(flowCase.name, func(t *testing.T) {
+					user := OPGUser
+					if tc.user != nil {
+						user = *tc.user
+					}
 					client := &mockUpdateLpaClient{}
 					client.
 						On("Person", mock.Anything, 1).
 						Return(sirius.Person{Firstname: "John", Surname: "Doe"}, nil)
-
 					client.
 						On("Lpa", mock.Anything, 2).
 						Return(sirius.Lpa{Case: sirius.Case{ID: 2}}, nil).
 						Twice()
+					client.
+						On("GetUserDetails", mock.Anything).
+						Return(user, nil)
 					client.
 						On("UpdateLpa", mock.Anything, 2, mock.Anything).
 						Return(nil)

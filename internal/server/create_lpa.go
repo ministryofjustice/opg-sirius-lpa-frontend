@@ -37,6 +37,12 @@ type lpaData struct {
 	IsPartial                            bool
 	AttorneyApplicants                   []sirius.Attorney
 	ReplacementAttorneys                 []sirius.Attorney
+	Instructions                         string
+	Preferences                          string
+	AdditionalInformation                string
+	PreferencesLocked                    bool
+	InstructionsLocked                   bool
+	IsInstructionsUser                   bool
 }
 
 func CreateLpa(client CreateLpaClient, tmpl template.Template) Handler {
