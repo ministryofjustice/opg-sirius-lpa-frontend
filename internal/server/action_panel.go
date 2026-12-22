@@ -119,7 +119,7 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 		createLpaUrl = fmt.Sprintf("/create-lpa?id=%d", donorId)
 	}
 
-	if len(selectedCases) == 1 {
+	if len(selectedCases) == 1 { // #nosec G602 -- This is a known false positive
 		selectedCase := selectedCases[0]
 		caseType := strings.ToLower(selectedCase.CaseType)
 		id := selectedCase.ID
@@ -136,9 +136,9 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 		createInvestigationUrl = fmt.Sprintf("/create-investigation?id=%d&case=%s%s", id, caseType, caseUids)
 
 		if strings.ToLower(selectedCase.CaseType) == "epa" {
-			editCaseUrl = fmt.Sprintf("/update-epa?id=%d&caseId=%d", donorId, selectedCases[0].ID)
+			editCaseUrl = fmt.Sprintf("/update-epa?id=%d&caseId=%d", donorId, selectedCases[0].ID) // #nosec G602 -- This is a known false positive
 		} else if strings.ToLower(selectedCase.CaseType) == "lpa" {
-			editCaseUrl = fmt.Sprintf("/update-lpa?id=%d&caseId=%d", donorId, selectedCases[0].ID)
+			editCaseUrl = fmt.Sprintf("/update-lpa?id=%d&caseId=%d", donorId, selectedCases[0].ID) // #nosec G602 -- This is a known false positive
 		}
 
 		if hasDrafts {
