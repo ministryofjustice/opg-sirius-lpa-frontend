@@ -9,7 +9,7 @@
       {{ template "success-banner" "You have successfully edited the dates." }}
     {{ end }}
 
-    <h1 class="govuk-heading-m">Edit Dates</h1>
+    <h1 class="govuk-heading-m govuk-visually-hidden">Edit Dates</h1>
 
     <form class="form" method="POST"
           hx-post="{{ prefix (printf "/update-dates?id=%d&case=%s" .CaseId (ToLower .CaseType)) }}"
