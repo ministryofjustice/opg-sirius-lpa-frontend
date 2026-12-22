@@ -83,7 +83,7 @@ AddressFinder.template = (id) => `
     </div>
     <p id="f-${id}-error" class="govuk-error-message govuk-!-display-none">
       <span class="govuk-visually-hidden">Error:</span>
-      No matching address found. Please try again using a UK postcode or enter the address manually
+      Enter a UK postcode
     </p>
     <div class="address-finder__container">
       <input
@@ -127,7 +127,7 @@ AddressFinder.editModeTemplate = (id) => `
       </div>
       <p id="f-${id}-error" class="govuk-error-message govuk-!-display-none">
         <span class="govuk-visually-hidden">Error:</span>
-        No matching address found. Please try again using a UK postcode or enter the address manually
+        Enter a UK postcode
       </p>
       <div class="address-finder__container">
         <input
