@@ -135,6 +135,10 @@ AddressFinder.editModeTemplate = (id) => `
         <span class="govuk-visually-hidden">Error:</span>
         No matching address found. Please try again using a UK postcode or enter the address manually
       </p>
+      <p id="f-${id}-empty-error" class="govuk-error-message govuk-!-display-none">
+        <span class="govuk-visually-hidden">Error:</span>
+        Enter a UK postcode
+      </p>
       <div class="address-finder__container">
         <input
           class="govuk-input"
