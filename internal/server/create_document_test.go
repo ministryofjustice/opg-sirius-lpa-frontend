@@ -499,11 +499,28 @@ func TestGetSortedInsertKeys(t *testing.T) {
 		},
 	}
 
+	selectedTemplateInsertsWith20072009 := []sirius.Insert{
+		{
+			Key:      "2007-2009",
+			InsertId: "OLDINSERT",
+		},
+		{
+			Key:      "perfect",
+			InsertId: "P1INSERT",
+		},
+		{
+			Key:      "imperfect",
+			InsertId: "IM1INSERT",
+		},
+	}
+
 	result1 := getSortedInsertKeys(selectedTemplateInsertsWithAll)
 	result2 := getSortedInsertKeys(selectedTemplateInsertsWithoutAll)
+	result3 := getSortedInsertKeys(selectedTemplateInsertsWith20072009)
 
 	assert.Equal(t, []string{"all", "imperfect", "perfect"}, result1)
 	assert.Equal(t, []string{"all", "imperfect", "perfect"}, result2)
+	assert.Equal(t, []string{"all", "imperfect", "perfect", "2007-2009"}, result3)
 }
 
 func TestGetBackUrl(t *testing.T) {

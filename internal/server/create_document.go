@@ -302,6 +302,14 @@ func getSortedInsertKeys(selectedTemplateInserts []sirius.Insert) []string {
 	}
 
 	sort.Strings(documentInsertKeys)
+
+	// move the key for the old 2007-2009 inserts to the end of the list
+	target := "2007-2009"
+	idx := slices.Index(documentInsertKeys, target)
+	if idx >= 0 && idx != len(documentInsertKeys)-1 {
+		documentInsertKeys = append(append(documentInsertKeys[:idx], documentInsertKeys[idx+1:]...), target)
+	}
+
 	return documentInsertKeys
 }
 

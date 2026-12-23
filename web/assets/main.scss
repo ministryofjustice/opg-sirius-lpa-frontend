@@ -1464,3 +1464,13 @@ $app-case-page-action-panel-height: calc(
   border: none;
   cursor: pointer;
 }
+
+#document-insert-tabs {
+  .govuk-tabs__list-item {
+    padding: 10px 10px;
+  }
+
+  .govuk-tabs__list-item--selected {
+    padding: 14px 10px 16px 10px;
+  }
+}
