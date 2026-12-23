@@ -82,17 +82,8 @@ func (b ActionPanelButton) Tab() string {
 }
 
 func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids string, hasDrafts bool, hasReferences bool, hasLinks bool, taskIDs []int, userPermissions sirius.Permissions) []ActionPanelButton {
-	warningUrl := fmt.Sprintf("/create-warning?id=%d&entity=person%s", donorId, caseUids)
-	eventUrl := fmt.Sprintf("/create-event?id=%d&entity=person%s", donorId, caseUids)
-	createDonorUrl := fmt.Sprintf("/create-donor?id=%d&entity=person%s", donorId, caseUids)
-	editDonorUrl := fmt.Sprintf("/update-donor?id=%d&entity=person%s", donorId, caseUids)
-	miReportingUrl := fmt.Sprintf("/mi-reporting?donorId=%d%s", donorId, caseUids)
-	linkPersonUrl := fmt.Sprintf("/link-person?id=%d%s", donorId, caseUids)
-	unlinkPersonUrl := fmt.Sprintf("/unlink-person?id=%d%s", donorId, caseUids)
-	deleteRelationshipUrl := fmt.Sprintf("/delete-relationship?id=%d%s", donorId, caseUids)
-	createRelationshipUrl := fmt.Sprintf("/create-relationship?id=%d&entity=person%s", donorId, caseUids)
-	createEpaUrl := fmt.Sprintf("/create-epa?id=%d", donorId)
-	createLpaUrl := fmt.Sprintf("/create-lpa?id=%d", donorId)
+	createDonorUrl := "/create-donor"
+	miReportingUrl := "/mi-reporting"
 	editCaseUrl := ""
 	complaintUrl := ""
 	createDocumentUrl := ""
@@ -104,8 +95,31 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 	editDatesUrl := ""
 	allocateCasesUrl := ""
 	assignTaskUrl := ""
+	warningUrl := ""
+	eventUrl := ""
+	editDonorUrl := ""
+	linkPersonUrl := ""
+	unlinkPersonUrl := ""
+	deleteRelationshipUrl := ""
+	createRelationshipUrl := ""
+	createEpaUrl := ""
+	createLpaUrl := ""
 
-	if len(selectedCases) == 1 {
+	if donorId > 0 {
+		warningUrl = fmt.Sprintf("/create-warning?id=%d&entity=person%s", donorId, caseUids)
+		eventUrl = fmt.Sprintf("/create-event?id=%d&entity=person%s", donorId, caseUids)
+		createDonorUrl = fmt.Sprintf("/create-donor?id=%d&entity=person%s", donorId, caseUids)
+		editDonorUrl = fmt.Sprintf("/update-donor?id=%d&entity=person%s", donorId, caseUids)
+		miReportingUrl = fmt.Sprintf("/mi-reporting?donorId=%d%s", donorId, caseUids)
+		linkPersonUrl = fmt.Sprintf("/link-person?id=%d%s", donorId, caseUids)
+		unlinkPersonUrl = fmt.Sprintf("/unlink-person?id=%d%s", donorId, caseUids)
+		deleteRelationshipUrl = fmt.Sprintf("/delete-relationship?id=%d%s", donorId, caseUids)
+		createRelationshipUrl = fmt.Sprintf("/create-relationship?id=%d&entity=person%s", donorId, caseUids)
+		createEpaUrl = fmt.Sprintf("/create-epa?id=%d", donorId)
+		createLpaUrl = fmt.Sprintf("/create-lpa?id=%d", donorId)
+	}
+
+	if len(selectedCases) == 1 { // #nosec G602 -- This is a known false positive
 		selectedCase := selectedCases[0]
 		caseType := strings.ToLower(selectedCase.CaseType)
 		id := selectedCase.ID
@@ -122,9 +136,9 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 		createInvestigationUrl = fmt.Sprintf("/create-investigation?id=%d&case=%s%s", id, caseType, caseUids)
 
 		if strings.ToLower(selectedCase.CaseType) == "epa" {
-			editCaseUrl = fmt.Sprintf("/update-epa?id=%d&caseId=%d", donorId, selectedCases[0].ID)
+			editCaseUrl = fmt.Sprintf("/update-epa?id=%d&caseId=%d", donorId, selectedCases[0].ID) // #nosec G602 -- This is a known false positive
 		} else if strings.ToLower(selectedCase.CaseType) == "lpa" {
-			editCaseUrl = fmt.Sprintf("/update-lpa?id=%d&caseId=%d", donorId, selectedCases[0].ID)
+			editCaseUrl = fmt.Sprintf("/update-lpa?id=%d&caseId=%d", donorId, selectedCases[0].ID) // #nosec G602 -- This is a known false positive
 		}
 
 		if hasDrafts {
@@ -161,28 +175,28 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 			Label:    "Add complaint",
 			URL:      complaintUrl,
 			IconName: "aw-log-complaint",
-			Disabled: len(selectedCases) != 1,
+			Disabled: len(selectedCases) != 1 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-warnings", "POST"),
 		},
 		{
 			Label:    "Add investigation",
 			URL:      createInvestigationUrl,
 			IconName: "icon-investigation",
-			Disabled: len(selectedCases) != 1,
+			Disabled: len(selectedCases) != 1 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-lpas-investigations", "POST"),
 		},
 		{
 			Label:    "Change status",
 			URL:      changeStatusUrl,
 			IconName: "aw-change-status",
-			Disabled: len(selectedCases) != 1,
+			Disabled: len(selectedCases) != 1 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-lpas", "PUT"),
 		},
 		{
 			Label:    "Create document",
 			URL:      createDocumentUrl,
 			IconName: "aw-new-template",
-			Disabled: len(selectedCases) != 1,
+			Disabled: len(selectedCases) != 1 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-lpas-documents-draft", "POST"),
 		},
 		{
@@ -196,98 +210,98 @@ func GetActionPanelButtons(selectedCases []sirius.Case, donorId int, caseUids st
 			Label:    "Create epa case",
 			URL:      createEpaUrl,
 			IconName: "aw-create-case",
-			Disabled: caseUids != "",
+			Disabled: caseUids != "" || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-donors-epas", "POST"),
 		},
 		{
 			Label:    "Create lpa case",
 			URL:      createLpaUrl,
 			IconName: "aw-create-case",
-			Disabled: caseUids != "",
+			Disabled: caseUids != "" || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-donors-lpas", "POST"),
 		},
 		{
 			Label:    "Create warning",
 			URL:      warningUrl,
 			IconName: "aw-create-warning",
-			Disabled: false,
+			Disabled: donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-warnings", "POST"),
 		},
 		{
 			Label:    "Edit case",
 			URL:      editCaseUrl,
 			IconName: "aw-edit-case",
-			Disabled: len(selectedCases) != 1,
+			Disabled: len(selectedCases) != 1 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-lpas", "PUT"),
 		},
 		{
 			Label:    "Edit donor",
 			URL:      editDonorUrl,
 			IconName: "aw-edit-person",
-			Disabled: false,
+			Disabled: donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-donors", "PUT"),
 		},
 		{
 			Label:    "Fees",
 			URL:      paymentsUrl,
 			IconName: "aw-fees",
-			Disabled: len(selectedCases) != 1,
+			Disabled: len(selectedCases) != 1 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-payments", "GET"),
 		},
 		{
 			Label:    "New event",
 			URL:      eventUrl,
 			IconName: "aw-new-event",
-			Disabled: false,
+			Disabled: donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-notes", "POST"),
 		},
 		{
 			Label:    "New task",
 			URL:      newTaskUrl,
 			IconName: "aw-new-task",
-			Disabled: len(selectedCases) != 1,
+			Disabled: len(selectedCases) != 1 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-cases-tasks-post", "POST"),
 		},
 		{
 			Label:    "Retrieve draft",
 			URL:      editDocumentUrl,
 			IconName: "aw-new-template",
-			Disabled: len(selectedCases) != 1 || !hasDrafts,
+			Disabled: len(selectedCases) != 1 || donorId == 0 || !hasDrafts,
 			Hidden:   !userPermissions.Includes("v1-lpas-documents-draft", "POST"),
 		},
 		{
 			Label:    "Allocate Case",
 			URL:      allocateCasesUrl,
 			IconName: "aw-allocate-case",
-			Disabled: len(selectedCases) == 0,
+			Disabled: len(selectedCases) == 0 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-users-updateusercases", "PUT"),
 		},
 		{
 			Label:    "Assign task",
 			URL:      assignTaskUrl,
 			IconName: "aw-assign-task",
-			Disabled: len(selectedCases) != 1 || len(taskIDs) == 0,
+			Disabled: len(selectedCases) != 1 || donorId == 0 || len(taskIDs) == 0,
 			Hidden:   !userPermissions.Includes("v1-cases-tasks-post", "POST"),
 		},
 		{
 			Label:    "Create relationship",
 			URL:      createRelationshipUrl,
 			IconName: "aw-relationship",
-			Disabled: false,
+			Disabled: donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-persons-references", "POST"),
 		},
 		{
 			Label:    "Delete relationship",
 			URL:      deleteRelationshipUrl,
 			IconName: "icon-minus",
-			Disabled: !hasReferences,
+			Disabled: !hasReferences || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-person-references", "DELETE"),
 		},
 		{
 			Label:    "Edit dates",
 			URL:      editDatesUrl,
 			IconName: "calendar-open",
-			Disabled: len(selectedCases) != 1,
+			Disabled: len(selectedCases) != 1 || donorId == 0,
 			Hidden:   !userPermissions.Includes("v1-lpas", "PUT"),
 		},
 		{
