@@ -177,6 +177,26 @@ if (window.self !== window.parent) {
     );
   }
 
+  const actionPanelViewState = document.querySelector(
+    "[data-app-action-panel-view-state]",
+  );
+  if (
+    actionPanelViewState &&
+    ["wide", "default"].includes(
+      actionPanelViewState.getAttribute("data-app-action-panel-view-state"),
+    )
+  ) {
+    window.parent.postMessage(
+      {
+        message: "update-action-panel-view-state",
+        viewState: actionPanelViewState.getAttribute(
+          "data-app-action-panel-view-state",
+        ),
+      },
+      `${window.location.protocol}//${window.location.host}`,
+    );
+  }
+
   window.addEventListener("message", (event) => {
     if (
       event.origin !== `${window.location.protocol}//${window.location.host}`

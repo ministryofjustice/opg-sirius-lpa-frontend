@@ -1,5 +1,9 @@
 const STORAGE_KEY = "actionPanelTab";
-const WIDE_PATHS = ["create-document", "update-document"];
+const WIDE_PATHS = [
+  "create-document",
+  "update-document",
+  "instructions-preferences",
+];
 
 let bound = false;
 
@@ -71,7 +75,7 @@ const restoreTab = () => {
   }
 };
 
-const openForm = (container, requestPath) => {
+const openForm = (container, responsePath) => {
   const pane = container.closest("[data-action-panel-pane]");
   if (!pane) {
     return;
@@ -89,7 +93,7 @@ const openForm = (container, requestPath) => {
   }
 
   pane.dataset.actionPanelWide = String(
-    WIDE_PATHS.some((path) => (requestPath || "").includes(path)),
+    WIDE_PATHS.some((path) => (responsePath || "").includes(path)),
   );
   pane.dataset.actionPanelFormOpen = "true";
   syncWide();
@@ -175,7 +179,7 @@ const handleBeforeRequest = (event) => {
 const handleAfterSwap = (event) => {
   const target = event.detail.target;
   if (target?.matches?.("[data-action-panel-form]")) {
-    openForm(target, event.detail.pathInfo?.requestPath);
+    openForm(target, event.detail.pathInfo?.responsePath);
   }
 
   const back = document.querySelector("[data-action-panel-back-auto]");
