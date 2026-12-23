@@ -42,7 +42,9 @@ function AddressFinder($module, options) {
   /** @type {HTMLSelectElement} */
   this.$dropdown = $container.querySelector("select");
   /** @type {HTMLDivElement} */
-  this.$error = $container.querySelector(".govuk-error-message");
+  this.$error = $container.querySelector(`#f-${id}-error`);
+  /** @type {HTMLDivElement} */
+  this.$emptyError = $container.querySelector(`#f-${id}-empty-error`);
   /** @type {HTMLButtonElement} */
   this.$button = $container.querySelector("button");
   /** @type {HTMLParagraphElement} */
@@ -84,6 +86,10 @@ AddressFinder.template = (id) => `
     <p id="f-${id}-error" class="govuk-error-message govuk-!-display-none">
       <span class="govuk-visually-hidden">Error:</span>
       No matching address found. Please try again using a UK postcode or enter the address manually
+    </p>
+    <p id="f-${id}-empty-error" class="govuk-error-message govuk-!-display-none">
+      <span class="govuk-visually-hidden">Error:</span>
+      Enter a UK postcode
     </p>
     <div class="address-finder__container">
       <input
@@ -156,17 +162,22 @@ AddressFinder.prototype.showControls = function (e) {
   this.$linkContainer?.classList.add("govuk-!-display-none");
 };
 
-AddressFinder.prototype.showError = function () {
+AddressFinder.prototype.showError = function (err) {
+  let error = this.$error;
+  if (err.message === "Enter a UK postcode") {
+    error = this.$emptyError;
+  }
+
   this.$input.classList.add("govuk-input--error");
   this.$input.setAttribute(
     "aria-describedby",
-    this.$input.getAttribute("aria-describedby") + " " + this.$error.id,
+    this.$input.getAttribute("aria-describedby") + " " + error.id,
   );
   this.$input
     .closest(".govuk-form-group")
     ?.classList.add("govuk-form-group--error");
 
-  this.$error.classList.remove("govuk-!-display-none");
+  error.classList.remove("govuk-!-display-none");
 };
 
 AddressFinder.prototype.resetError = function () {
@@ -176,7 +187,10 @@ AddressFinder.prototype.resetError = function () {
   if (describedBy) {
     this.$input.setAttribute(
       "aria-describedby",
-      describedBy.replace(this.$error.id, "").trim(),
+      describedBy
+        .replace(this.$error.id, "")
+        .replace(this.$emptyError.id, "")
+        .trim(),
     );
   }
 
@@ -185,6 +199,7 @@ AddressFinder.prototype.resetError = function () {
     ?.classList.remove("govuk-form-group--error");
 
   this.$error.classList.add("govuk-!-display-none");
+  this.$emptyError.classList.add("govuk-!-display-none");
 };
 
 AddressFinder.prototype.handleKeydown = function (e) {
@@ -200,9 +215,17 @@ AddressFinder.prototype.handleSearch = function () {
 
   this.resetError();
 
-  fetch(`${this.baseUrl}/search-postcode?postcode=${this.$input.value}`)
+  fetch(`${this.baseUrl}/search-postcode?postcode=${this.$input.value}`, {
+    headers: {
+      Accept: "application/json",
+    },
+  })
     .then((r) => r.json())
     .then((results) => {
+      if (results?.detail === "Enter a UK postcode") {
+        throw new Error("Enter a UK postcode");
+      }
+
       if (!results || !Array.isArray(results)) {
         throw new Error("No results found");
       }
@@ -234,7 +257,7 @@ AddressFinder.prototype.handleSearch = function () {
     .catch((err) => {
       this.$button.disabled = false;
 
-      this.showError();
+      this.showError(err);
     });
 };
 
