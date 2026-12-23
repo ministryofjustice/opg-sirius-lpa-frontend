@@ -32,9 +32,19 @@ type taskData struct {
 	Task             sirius.TaskRequest
 	AssignTo         string
 	AssigneeUserName string
+	AssigneeUserErr  map[string]string
+	AssigneeTeamErr  map[string]string
 	DonorID          int
 	EntityType       string
 	CaseUIDs         string
+}
+
+func assigneeErrors(apiErrors map[string]string, assigneeID int, prompt string) (summary, inline map[string]string) {
+	if assigneeID == 0 {
+		return map[string]string{"": "Assignee not set"}, map[string]string{"": prompt}
+	}
+
+	return apiErrors, apiErrors
 }
 
 func Task(client TaskClient, tmpl template.Template) Handler {
@@ -145,10 +155,11 @@ func Task(client TaskClient, tmpl template.Template) Handler {
 				switch data.AssignTo {
 				case "me":
 				case "user":
+					data.Error.Field["assigneeUser"], data.AssigneeUserErr = assigneeErrors(data.Error.Field["assigneeId"], task.AssigneeID, "Select a user")
 				case "caseOwner":
 					data.Error.Field["assigneeUser"] = data.Error.Field["assigneeId"]
 				case "team":
-					data.Error.Field["assigneeTeam"] = data.Error.Field["assigneeId"]
+					data.Error.Field["assigneeTeam"], data.AssigneeTeamErr = assigneeErrors(data.Error.Field["assigneeId"], task.AssigneeID, "Select a team")
 				default:
 					data.Error.Field["assignTo"] = map[string]string{"": "Assignee not set"}
 				}
