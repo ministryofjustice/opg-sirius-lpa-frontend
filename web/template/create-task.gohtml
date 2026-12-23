@@ -81,10 +81,10 @@
           <label class="govuk-label govuk-radios__label" for="f-assignTo">User</label>
         </div>
         <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-assignTo">
-          <div class="govuk-!-width-one-half govuk-form-group {{ if .Error.Field.assigneeUser }}govuk-form-group--error{{ end }}">
+          <div class="govuk-!-width-one-half govuk-form-group {{ if .AssigneeUserErr }}govuk-form-group--error{{ end }}">
             <label class="govuk-label" for="f-assigneeUser">User</label>
-            {{ template "errors" .Error.Field.assigneeUser }}
-            <select class="govuk-select {{ if .Error.Field.assigneeUser }}govuk-select--error{{ end }}" id="f-assigneeUser" name="assigneeUser" data-select-user>
+            {{ template "errors" .AssigneeUserErr }}
+            <select class="govuk-select {{ if .AssigneeUserErr }}govuk-select--error{{ end }}" id="f-assigneeUser" name="assigneeUser" data-select-user>
               {{ if .Task.AssigneeID }}
                 <option value="{{ .Task.AssigneeID }}:{{ .AssigneeUserName }}" selected>{{ .AssigneeUserName }}</option>
               {{ else }}
@@ -99,7 +99,7 @@
           <label class="govuk-label govuk-radios__label" for="f-assignTo-2">Team</label>
         </div>
         <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-assignTo-2">
-          {{ template "select" (select "assigneeTeam" "Team" .Task.AssigneeID .Error.Field.assigneeTeam (options .Teams)) }}
+          {{ template "select" (select "assigneeTeam" "Team" .Task.AssigneeID .AssigneeTeamErr (options .Teams)) }}
         </div>
         <div class="govuk-radios__item">
           <input class="govuk-radios__input" id="f-assignToCaseOwner" name="assignTo" type="radio" value="caseOwner" {{ if eq "caseOwner" .AssignTo }}checked{{ end }}>
