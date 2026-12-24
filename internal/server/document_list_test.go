@@ -355,6 +355,40 @@ func TestGetDocumentList(t *testing.T) {
 	}
 }
 
+func TestValidatedDocumentSort(t *testing.T) {
+	tests := []struct {
+		name              string
+		value             string
+		multipleCases     bool
+		expectedSortOrder string
+	}{
+		{name: "accepts a supported sort", value: "name-az", expectedSortOrder: "name-az"},
+		{name: "accepts case sorting for multiple cases", value: "case-low-high", multipleCases: true, expectedSortOrder: "case-low-high"},
+		{name: "rejects case sorting for one case", value: "case-low-high"},
+		{name: "rejects an unknown sort", value: "unknown"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expectedSortOrder, validatedDocumentSort(tc.value, tc.multipleCases))
+		})
+	}
+}
+
+func TestSortDocumentsUsesCreationTimeAndStableIdentityForTies(t *testing.T) {
+	documents := []sirius.Document{
+		{ID: 3, UUID: "c", FriendlyDescription: "Same", CreatedDate: "02/09/2024 09:00:00"},
+		{ID: 2, UUID: "b", FriendlyDescription: "Same", CreatedDate: "03/09/2025 10:00:00"},
+		{ID: 1, UUID: "a", FriendlyDescription: "Same", CreatedDate: "03/09/2025 10:00:00"},
+	}
+
+	sortDocuments(documents, "name-az")
+	assert.Equal(t, []string{"a", "b", "c"}, []string{documents[0].UUID, documents[1].UUID, documents[2].UUID})
+
+	sortDocuments(documents, "date-new-old")
+	assert.Equal(t, []string{"a", "b", "c"}, []string{documents[0].UUID, documents[1].UUID, documents[2].UUID})
+}
+
 func TestGetDocumentListHasV1PersonsCasesGetPermission(t *testing.T) {
 	cases := []sirius.Case{{ID: 1, CaseType: "LPA", UID: "7000-1234-0000"}}
 
@@ -1062,6 +1096,7 @@ func TestDocumentListDownloadMultipleInfectedError(t *testing.T) {
 	form := url.Values{}
 	form.Add("document", "doc-uuid")
 	form.Add("actionDownload", "true")
+	form.Add("sort", "name-az")
 	req, _ := http.NewRequest(http.MethodPost, "/donor/82/documents", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", formUrlEncoded)
 
@@ -1078,6 +1113,8 @@ func TestDocumentListDownloadMultipleInfectedError(t *testing.T) {
 	assert.Equal(t, true, got.MultipleCasesSelected)
 	assert.Equal(t, 82, got.DonorID)
 	assert.Equal(t, false, got.HasV1PersonsGetPermission)
+	assert.Equal(t, "name-az", got.SortOrder)
+	assert.Equal(t, "EPA.pdf", got.DocumentList.Documents[0].FriendlyDescription)
 	assert.Equal(t, "1+2", got.SelectedCaseIds)
 	assert.Equal(t, SiriusHeaderButtons{
 		BackToTimeline: true,

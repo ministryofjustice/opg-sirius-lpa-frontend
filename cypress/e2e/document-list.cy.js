@@ -421,7 +421,7 @@ describe("View documents", () => {
     cy.contains("Type");
   });
 
-  it("sorts by friendly description regardless of direction label", () => {
+  it("does not leave client-sortable headers on the single document list", () => {
     cy.addMock(
       "/lpa-api/v1/persons/1/documents?filter=draft:0,preview:0,case:78&limit=999",
       "GET",
@@ -498,21 +498,9 @@ describe("View documents", () => {
 
     cy.contains("Documents (2)");
 
-    cy.contains("th", "Name").find("button").click();
-    cy.contains("th", "Name").should("have.attr", "aria-sort", "ascending");
-
-    cy.get("tbody tr td:nth-child(2) a").then(($links) => {
-      const names = [...$links].map((link) => link.textContent.trim());
-      expect(names).to.deep.equal(["A Document", "Z Document"]);
-    });
-
-    cy.contains("th", "Name").find("button").click();
-    cy.contains("th", "Name").should("have.attr", "aria-sort", "descending");
-
-    cy.get("tbody tr td:nth-child(2) a").then(($links) => {
-      const names = [...$links].map((link) => link.textContent.trim());
-      expect(names).to.deep.equal(["Z Document", "A Document"]);
-    });
+    cy.get("table[data-module='moj-sortable-table']").should("not.exist");
+    cy.get("th button").should("not.exist");
+    cy.get("th[aria-sort]").should("not.exist");
   });
 
   it("sorts by created date", () => {
@@ -592,11 +580,7 @@ describe("View documents", () => {
 
     cy.contains("Documents (2)");
 
-    cy.contains("th", "Date created").should(
-      "have.attr",
-      "aria-sort",
-      "ascending",
-    );
+    cy.contains("th", "Date created").should("not.have.attr", "aria-sort");
 
     cy.get("tbody tr td:nth-child(3)").then(($elems) => {
       const dates = [...$elems].map((elem) => elem.textContent.trim());
@@ -606,20 +590,6 @@ describe("View documents", () => {
       ]);
     });
 
-    cy.contains("th", "Date created").find("button").click();
-    cy.contains("th", "Date created").should(
-      "have.attr",
-      "aria-sort",
-      "descending",
-    );
-
-    cy.get("tbody tr td:nth-child(3)").then(($elems) => {
-      const dates = [...$elems].map((elem) => elem.textContent.trim());
-      expect(dates).to.deep.equal([
-        "01/09/2025 10:00:00",
-        "02/09/2024 09:00:00",
-      ]);
-    });
   });
 
   it("does not show selection checkbox for non-PDF documents", () => {
@@ -832,6 +802,13 @@ describe("View documents", () => {
 });
 
 describe("sort by dropdown", () => {
+  const selectSort = (value) => {
+    cy.get("#document-sort").select(value);
+    cy.location("search").should((search) => {
+      expect(new URLSearchParams(search).get("sort")).to.equal(value);
+    });
+  };
+
   beforeEach(() => {
     // needed for the header bar
     cy.addMock("/lpa-api/v1/persons/1", "GET", {
@@ -1032,8 +1009,8 @@ describe("sort by dropdown", () => {
 
   it("renders the dropdown with a default placeholder and all expected options", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").should("exist");
-    cy.get("[data-document-sort] option[value='']").should(
+    cy.get("#document-sort").should("exist");
+    cy.get("#document-sort option[value='']").should(
       "have.text",
       "Select an option",
     );
@@ -1048,33 +1025,38 @@ describe("sort by dropdown", () => {
       "name-za",
     ];
     expectedOptions.forEach((value) => {
-      cy.get(`[data-document-sort] option[value='${value}']`).should("exist");
+      cy.get(`#document-sort option[value='${value}']`).should("exist");
     });
   });
 
   it("does not show case number sort options when viewing a single case", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort] option[value='case-low-high']").should(
+    cy.get("#document-sort option[value='case-low-high']").should(
       "not.exist",
     );
-    cy.get("[data-document-sort] option[value='case-high-low']").should(
+    cy.get("#document-sort option[value='case-high-low']").should(
       "not.exist",
     );
   });
 
   it("shows case number sort options when viewing multiple cases", () => {
     cy.visit("/donor/1/documents?uid[]=7000-1234-1234&uid[]=7000-5678-5678");
-    cy.get("[data-document-sort] option[value='case-low-high']").should(
+    cy.get("#document-sort option[value='case-low-high']").should(
       "exist",
     );
-    cy.get("[data-document-sort] option[value='case-high-low']").should(
+    cy.get("#document-sort option[value='case-high-low']").should(
       "exist",
     );
   });
 
   it("sorts by name A-Z", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("name-az");
+    selectSort("name-az");
+    cy.location("search").should((search) => {
+      const params = new URLSearchParams(search);
+      expect(params.get("sort")).to.equal("name-az");
+      expect(params.getAll("uid[]")).to.deep.equal(["7000-5678-5678"]);
+    });
     cy.get("tbody tr td:nth-child(2) a").then(($links) => {
       const names = [...$links].map((el) => el.textContent.trim());
       expect(names).to.deep.equal(["A Document", "Z Document"]);
@@ -1083,7 +1065,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by name Z-A", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("name-za");
+    selectSort("name-za");
     cy.get("tbody tr td:nth-child(2) a").then(($links) => {
       const names = [...$links].map((el) => el.textContent.trim());
       expect(names).to.deep.equal(["Z Document", "A Document"]);
@@ -1092,7 +1074,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by date created new to old", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("date-new-old");
+    selectSort("date-new-old");
     cy.get("tbody tr [data-sort-type='date']").then(($cells) => {
       const dates = [...$cells].map((el) => el.textContent.trim());
       expect(dates).to.deep.equal([
@@ -1104,7 +1086,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by date created old to new", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("date-old-new");
+    selectSort("date-old-new");
     cy.get("tbody tr [data-sort-type='date']").then(($cells) => {
       const dates = [...$cells].map((el) => el.textContent.trim());
       expect(dates).to.deep.equal([
@@ -1116,7 +1098,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by direction with incoming first", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("direction-incoming");
+    selectSort("direction-incoming");
 
     cy.get("tbody tr td:nth-child(2) a").then(($links) => {
       const names = [...$links].map((el) => el.textContent.trim());
@@ -1126,7 +1108,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by direction with outgoing first", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("direction-outgoing");
+    selectSort("direction-outgoing");
 
     cy.get("tbody tr td:nth-child(2) a").then(($links) => {
       const names = [...$links].map((el) => el.textContent.trim());
@@ -1136,7 +1118,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by document type A-Z", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("type-az");
+    selectSort("type-az");
 
     cy.get("tbody tr td:nth-child(2) a").then(($links) => {
       const names = [...$links].map((el) => el.textContent.trim());
@@ -1146,7 +1128,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by document type Z-A", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("type-za");
+    selectSort("type-za");
     cy.get("tbody tr td:nth-child(2) a").then(($links) => {
       const names = [...$links].map((el) => el.textContent.trim());
       expect(names).to.deep.equal(["Z Document", "A Document"]);
@@ -1155,7 +1137,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by case number low to high", () => {
     cy.visit("/donor/1/documents?uid[]=7000-1234-1234&uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("case-low-high");
+    selectSort("case-low-high");
 
     cy.get("tbody tr [data-sort-type='case']").then(($cells) => {
       const uids = [...$cells].map((el) => el.dataset.sortValue);
@@ -1165,7 +1147,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by case number high to low", () => {
     cy.visit("/donor/1/documents?uid[]=7000-1234-1234&uid[]=7000-5678-5678");
-    cy.get("[data-document-sort]").select("case-high-low");
+    selectSort("case-high-low");
     cy.get("tbody tr [data-sort-type='case']").then(($cells) => {
       const uids = [...$cells].map((el) => el.dataset.sortValue);
       expect(uids[0]).to.equal("7000-5678-5678");
@@ -1176,21 +1158,16 @@ describe("sort by dropdown", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
     cy.get('input[name="document"]').first().check({ force: true });
     cy.get('input[name="document"]').first().should("be.checked");
-    cy.get("[data-document-sort]").select("name-az");
+    selectSort("name-az");
     cy.get('input[name="document"]').each(($checkbox) => {
       cy.wrap($checkbox).should("not.be.checked");
     });
   });
 
-  it("resets column header aria-sort indicators when sort dropdown is used", () => {
+  it("does not expose client-sortable headers in the single-list view", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-
-    cy.contains("th", "Name").find("button").click();
-    cy.contains("th", "Name").should("have.attr", "aria-sort", "ascending");
-
-    cy.get("[data-document-sort]").select("name-az");
-    cy.get("th[aria-sort]").each(($th) => {
-      cy.wrap($th).should("have.attr", "aria-sort", "none");
-    });
+    selectSort("name-az");
+    cy.get("th button").should("not.exist");
+    cy.get("th[aria-sort]").should("not.exist");
   });
 });

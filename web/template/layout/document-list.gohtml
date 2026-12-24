@@ -43,6 +43,9 @@
                     method="post" action="{{ prefix (printf "/donor/%d/documents" .DonorID) }}"
             >
                 <input type="hidden" name="xsrfToken" value="{{ .XSRFToken }}"/>
+                {{ range .SelectedCaseUids }}
+                    <input type="hidden" name="uid[]" value="{{ . }}">
+                {{ end }}
                 {{ if .Comparing }}
                     <input type="hidden" name="comparing" value="true">
                 {{ end }}
@@ -76,35 +79,46 @@
                         <label class="govuk-label govuk-!-display-inline govuk-!-margin-right-2" for="document-sort">
                             Sort by
                         </label>
-                        <select class="govuk-select" id="document-sort" data-document-sort data-document-sort-pane="{{ .Pane }}">
-                            <option value="">Select an option</option>
-                            <option value="date-new-old">Date created (New-Old)</option>
-                            <option value="date-old-new">Date created (Old-New)</option>
-                            <option value="direction-incoming">Direction (Incoming)</option>
-                            <option value="direction-outgoing">Direction (Outgoing)</option>
-                            <option value="type-az">Type (A-Z)</option>
-                            <option value="type-za">Type (Z-A)</option>
-                            <option value="name-az">Name (A-Z)</option>
-                            <option value="name-za">Name (Z-A)</option>
+                        <select class="govuk-select" id="document-sort"
+                                {{ if .Comparing }}
+                                    data-document-sort data-document-sort-pane="{{ .Pane }}"
+                                {{ else }}
+                                    name="sort"
+                                    hx-get="{{ prefix (printf "/donor/%d/documents" .DonorID) }}"
+                                    hx-trigger="change"
+                                    hx-target="#document-panel"
+                                    hx-swap="innerHTML"
+                                    hx-push-url="true"
+                                    hx-include="[name='uid[]']"
+                                {{ end }}>
+                            <option value="" {{ if eq .SortOrder "" }}selected{{ end }}>Select an option</option>
+                            <option value="date-new-old" {{ if eq .SortOrder "date-new-old" }}selected{{ end }}>Date created (New-Old)</option>
+                            <option value="date-old-new" {{ if eq .SortOrder "date-old-new" }}selected{{ end }}>Date created (Old-New)</option>
+                            <option value="direction-incoming" {{ if eq .SortOrder "direction-incoming" }}selected{{ end }}>Direction (Incoming)</option>
+                            <option value="direction-outgoing" {{ if eq .SortOrder "direction-outgoing" }}selected{{ end }}>Direction (Outgoing)</option>
+                            <option value="type-az" {{ if eq .SortOrder "type-az" }}selected{{ end }}>Type (A-Z)</option>
+                            <option value="type-za" {{ if eq .SortOrder "type-za" }}selected{{ end }}>Type (Z-A)</option>
+                            <option value="name-az" {{ if eq .SortOrder "name-az" }}selected{{ end }}>Name (A-Z)</option>
+                            <option value="name-za" {{ if eq .SortOrder "name-za" }}selected{{ end }}>Name (Z-A)</option>
                             {{ if $multiCaseSelected }}
-                                <option value="case-low-high">Case number (Low-High)</option>
-                                <option value="case-high-low">Case number (High-Low)</option>
+                                <option value="case-low-high" {{ if eq .SortOrder "case-low-high" }}selected{{ end }}>Case number (Low-High)</option>
+                                <option value="case-high-low" {{ if eq .SortOrder "case-high-low" }}selected{{ end }}>Case number (High-Low)</option>
                             {{ end }}
                         </select>
                     </div>
                 </div>
 
-                <table class="govuk-table" data-module="moj-sortable-table" data-document-sort-pane="{{ .Pane }}" aria-labelledby="document-list-title">
+                <table class="govuk-table" {{ if .Comparing }}data-module="moj-sortable-table" data-document-sort-pane="{{ .Pane }}"{{ end }} aria-labelledby="document-list-title">
 
                     <thead class="govuk-table__head">
                     <tr class="govuk-table__row">
                         <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">Select</span></th>
-                        <th scope="col" class="govuk-table__header" aria-sort="none">Name</th>
+                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ end }}>Name</th>
                         {{ if $multiCaseSelected }}
-                            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" aria-sort="none">Case number</th>
+                            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" {{ if .Comparing }}aria-sort="none"{{ end }}>Case number</th>
                         {{ end }}
-                        <th scope="col" class="govuk-table__header app-table__header--date" aria-sort="ascending">Date created</th>
-                        <th scope="col" class="govuk-table__header" aria-sort="none">Type</th>
+                        <th scope="col" class="govuk-table__header app-table__header--date" {{ if .Comparing }}aria-sort="ascending"{{ end }}>Date created</th>
+                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ end }}>Type</th>
                     </tr>
                     </thead>
 
