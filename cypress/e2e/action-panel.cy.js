@@ -418,7 +418,7 @@ describe("Action Panel", () => {
     cy.get(".action-panel__form").contains("Edit draft document");
   });
 
-  it("keeps the next recipient draft open after publishing the first", () => {
+  it("publishes both recipient drafts without refreshing between them", () => {
     const firstDraft = {
       correspondent: {
         firstname: "Donor",
@@ -471,6 +471,11 @@ describe("Action Panel", () => {
     cy.addMock(draftListUrl, "GET", { status: 200, body: [secondDraft] }, 1, {
       scenarioName,
       requiredScenarioState: "first-draft-published",
+      newScenarioState: "second-draft-published",
+    });
+    cy.addMock(draftListUrl, "GET", { status: 200, body: [] }, 1, {
+      scenarioName,
+      requiredScenarioState: "second-draft-published",
     });
     cy.addMock("/lpa-api/v1/documents/donor-draft", "GET", {
       status: 200,
@@ -501,6 +506,17 @@ describe("Action Panel", () => {
     cy.addMock("/lpa-api/v1/documents/donor-draft", "DELETE", {
       status: 204,
     });
+    cy.addMock("/lpa-api/v1/documents/attorney-draft", "PUT", {
+      status: 200,
+      body: {},
+    });
+    cy.addMock("/lpa-api/v1/lpas/34/documents", "POST", {
+      status: 201,
+      body: { id: 4, uuid: "published-attorney-document" },
+    });
+    cy.addMock("/lpa-api/v1/documents/attorney-draft", "DELETE", {
+      status: 204,
+    });
 
     cy.get("button#action-panel-button-retrieve-draft").click();
     cy.get("#f-document").should("have.value", "donor-draft");
@@ -509,6 +525,12 @@ describe("Action Panel", () => {
     cy.get(".action-panel__form").should("contain", "Edit draft document");
     cy.get("#f-document").should("have.value", "attorney-draft");
     cy.get("#documentTextEditor").should("contain", "Test content");
+
+    // Let any zero-delay meta refresh run before publishing the next draft.
+    cy.wait(1000);
+    cy.get("#f-document").should("have.value", "attorney-draft");
+    cy.contains("button", "Publish draft").click();
+    cy.get(".action-panel__form").should("not.exist");
   });
 
   it("displays the change status button on the action panel", () => {
