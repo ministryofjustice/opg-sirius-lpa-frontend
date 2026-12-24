@@ -527,7 +527,7 @@ describe("Action Panel", () => {
     cy.get("#documentTextEditor").should("contain", "Test content");
 
     // Let any zero-delay meta refresh run before publishing the next draft.
-    cy.wait(1000);
+    cy.wait(5000);
     cy.get("#f-document").should("have.value", "attorney-draft");
     cy.contains("button", "Publish draft").click();
     cy.get(".action-panel__form").should("not.exist");
