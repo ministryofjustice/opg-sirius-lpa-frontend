@@ -182,6 +182,7 @@ async function get(uid, body, priority = 1) {
       status: 200,
       body: updatedBody,
     },
+    undefined,
     priority,
   );
 }
@@ -213,6 +214,7 @@ const progressIndicators = {
           ],
         },
       },
+      undefined,
       priority,
     );
   },
@@ -258,6 +260,7 @@ const progressIndicators = {
           progressIndicators: allProgressIndicators,
         },
       },
+      undefined,
       priority,
     );
   },
@@ -274,6 +277,7 @@ const anomalies = {
           tasks: [],
         },
       },
+      undefined,
       priority,
     );
   },
@@ -288,6 +292,7 @@ const objections = {
         status: 200,
         body: [],
       },
+      undefined,
       priority,
     );
   },
@@ -302,6 +307,7 @@ const events = {
         status: 200,
         body: body,
       },
+      undefined,
       priority,
     );
   },
