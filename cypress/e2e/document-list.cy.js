@@ -417,11 +417,15 @@ describe("View documents", () => {
 
     cy.contains("Name");
     cy.contains("Case number");
+    cy.contains("th", "Case number")
+      .find("a")
+      .should("have.attr", "href")
+      .and("include", "sort=case-low-high");
     cy.contains("Date created");
     cy.contains("Type");
   });
 
-  it("does not leave client-sortable headers on the single document list", () => {
+  it("sorts from headers with server requests", () => {
     cy.addMock(
       "/lpa-api/v1/persons/1/documents?filter=draft:0,preview:0,case:78&limit=999",
       "GET",
@@ -494,6 +498,17 @@ describe("View documents", () => {
       },
     );
 
+    cy.intercept({
+      method: "GET",
+      pathname: "/donor/1/documents",
+      query: { sort: "name-az" },
+    }).as("sortNameAscending");
+    cy.intercept({
+      method: "GET",
+      pathname: "/donor/1/documents",
+      query: { sort: "name-za" },
+    }).as("sortNameDescending");
+
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
 
     cy.contains("Documents (2)");
@@ -501,6 +516,32 @@ describe("View documents", () => {
     cy.get("table[data-module='moj-sortable-table']").should("not.exist");
     cy.get("th button").should("not.exist");
     cy.get("th[aria-sort]").should("not.exist");
+
+    cy.contains("th", "Date created")
+      .find("a")
+      .should("have.attr", "href")
+      .and("include", "sort=date-new-old");
+    cy.contains("th", "Type")
+      .find("a")
+      .should("have.attr", "href")
+      .and("include", "sort=type-az");
+
+    cy.contains("th", "Name").find("a").click();
+    cy.wait("@sortNameAscending").then(({ request }) => {
+      expect(request.headers["hx-request"]).to.equal("true");
+      expect(new URL(request.url).searchParams.getAll("uid[]")).to.deep.equal([
+        "7000-5678-5678",
+      ]);
+    });
+    cy.contains("th", "Name").should("have.attr", "aria-sort", "ascending");
+
+    cy.contains("th", "Name").find("a").click();
+    cy.wait("@sortNameDescending");
+    cy.contains("th", "Name").should("have.attr", "aria-sort", "descending");
+    cy.get("tbody tr td:nth-child(2) a").then(($links) => {
+      const names = [...$links].map((el) => el.textContent.trim());
+      expect(names).to.deep.equal(["Z Document", "A Document"]);
+    });
   });
 
   it("sorts by created date", () => {
@@ -589,7 +630,6 @@ describe("View documents", () => {
         "01/09/2025 10:00:00",
       ]);
     });
-
   });
 
   it("does not show selection checkbox for non-PDF documents", () => {
@@ -1031,22 +1071,14 @@ describe("sort by dropdown", () => {
 
   it("does not show case number sort options when viewing a single case", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
-    cy.get("#document-sort option[value='case-low-high']").should(
-      "not.exist",
-    );
-    cy.get("#document-sort option[value='case-high-low']").should(
-      "not.exist",
-    );
+    cy.get("#document-sort option[value='case-low-high']").should("not.exist");
+    cy.get("#document-sort option[value='case-high-low']").should("not.exist");
   });
 
   it("shows case number sort options when viewing multiple cases", () => {
     cy.visit("/donor/1/documents?uid[]=7000-1234-1234&uid[]=7000-5678-5678");
-    cy.get("#document-sort option[value='case-low-high']").should(
-      "exist",
-    );
-    cy.get("#document-sort option[value='case-high-low']").should(
-      "exist",
-    );
+    cy.get("#document-sort option[value='case-low-high']").should("exist");
+    cy.get("#document-sort option[value='case-high-low']").should("exist");
   });
 
   it("sorts by name A-Z", () => {
@@ -1164,10 +1196,10 @@ describe("sort by dropdown", () => {
     });
   });
 
-  it("does not expose client-sortable headers in the single-list view", () => {
+  it("updates header sort state when using the dropdown", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
     selectSort("name-az");
     cy.get("th button").should("not.exist");
-    cy.get("th[aria-sort]").should("not.exist");
+    cy.contains("th", "Name").should("have.attr", "aria-sort", "ascending");
   });
 });

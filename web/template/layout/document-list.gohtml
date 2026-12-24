@@ -37,6 +37,18 @@
             {{ end }}
 
             {{ $multiCaseSelected := .MultipleCasesSelected }}
+            {{ $nameSort := "name-az" }}
+            {{ if eq .SortOrder "name-az" }}{{ $nameSort = "name-za" }}{{ end }}
+            {{ $nameSortURL := prefix (printf "/donor/%d/documents?sort=%s%s" .DonorID $nameSort .CaseUids) }}
+            {{ $dateSort := "date-new-old" }}
+            {{ if eq .SortOrder "date-new-old" }}{{ $dateSort = "date-old-new" }}{{ end }}
+            {{ $dateSortURL := prefix (printf "/donor/%d/documents?sort=%s%s" .DonorID $dateSort .CaseUids) }}
+            {{ $typeSort := "type-az" }}
+            {{ if eq .SortOrder "type-az" }}{{ $typeSort = "type-za" }}{{ end }}
+            {{ $typeSortURL := prefix (printf "/donor/%d/documents?sort=%s%s" .DonorID $typeSort .CaseUids) }}
+            {{ $caseSort := "case-low-high" }}
+            {{ if eq .SortOrder "case-low-high" }}{{ $caseSort = "case-high-low" }}{{ end }}
+            {{ $caseSortURL := prefix (printf "/donor/%d/documents?sort=%s%s" .DonorID $caseSort .CaseUids) }}
 
             <form
                     class="form" id="document-list-form"
@@ -113,12 +125,44 @@
                     <thead class="govuk-table__head">
                     <tr class="govuk-table__row">
                         <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">Select</span></th>
-                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ end }}>Name</th>
+                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "name-az" }}aria-sort="ascending"{{ else if eq .SortOrder "name-za" }}aria-sort="descending"{{ end }}>
+                            {{ if .Comparing }}
+                                Name
+                            {{ else }}
+                                <a class="govuk-link" href="{{ $nameSortURL }}" hx-get="{{ $nameSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Name{{ if eq .SortOrder "name-az" }} <span aria-hidden="true">&uarr;</span>{{ else if eq .SortOrder "name-za" }} <span aria-hidden="true">&darr;</span>{{ end }}
+                                </a>
+                            {{ end }}
+                        </th>
                         {{ if $multiCaseSelected }}
-                            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" {{ if .Comparing }}aria-sort="none"{{ end }}>Case number</th>
+                            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "case-low-high" }}aria-sort="ascending"{{ else if eq .SortOrder "case-high-low" }}aria-sort="descending"{{ end }}>
+                                {{ if .Comparing }}
+                                    Case number
+                                {{ else }}
+                                    <a class="govuk-link" href="{{ $caseSortURL }}" hx-get="{{ $caseSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                        Case number{{ if eq .SortOrder "case-low-high" }} <span aria-hidden="true">&uarr;</span>{{ else if eq .SortOrder "case-high-low" }} <span aria-hidden="true">&darr;</span>{{ end }}
+                                    </a>
+                                {{ end }}
+                            </th>
                         {{ end }}
-                        <th scope="col" class="govuk-table__header app-table__header--date" {{ if .Comparing }}aria-sort="ascending"{{ end }}>Date created</th>
-                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ end }}>Type</th>
+                        <th scope="col" class="govuk-table__header app-table__header--date" {{ if .Comparing }}aria-sort="ascending"{{ else if eq .SortOrder "date-new-old" }}aria-sort="descending"{{ else if eq .SortOrder "date-old-new" }}aria-sort="ascending"{{ end }}>
+                            {{ if .Comparing }}
+                                Date created
+                            {{ else }}
+                                <a class="govuk-link" href="{{ $dateSortURL }}" hx-get="{{ $dateSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Date created{{ if eq .SortOrder "date-new-old" }} <span aria-hidden="true">&darr;</span>{{ else if eq .SortOrder "date-old-new" }} <span aria-hidden="true">&uarr;</span>{{ end }}
+                                </a>
+                            {{ end }}
+                        </th>
+                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "type-az" }}aria-sort="ascending"{{ else if eq .SortOrder "type-za" }}aria-sort="descending"{{ end }}>
+                            {{ if .Comparing }}
+                                Type
+                            {{ else }}
+                                <a class="govuk-link" href="{{ $typeSortURL }}" hx-get="{{ $typeSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Type{{ if eq .SortOrder "type-az" }} <span aria-hidden="true">&uarr;</span>{{ else if eq .SortOrder "type-za" }} <span aria-hidden="true">&darr;</span>{{ end }}
+                                </a>
+                            {{ end }}
+                        </th>
                     </tr>
                     </thead>
 
