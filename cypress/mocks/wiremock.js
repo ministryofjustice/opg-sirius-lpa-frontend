@@ -1,4 +1,4 @@
-async function addMock(url, method, response, priority = 1) {
+async function addMock(url, method, response, priority = 1, scenario) {
   let presignMock = null;
 
   if (
@@ -24,6 +24,7 @@ async function addMock(url, method, response, priority = 1) {
       },
       response,
       priority,
+      ...scenario,
     }),
   });
 
