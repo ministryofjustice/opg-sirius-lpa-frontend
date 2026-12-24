@@ -8,7 +8,6 @@ async function get(id, body, priority = 1) {
       status: 200,
       body: body,
     },
-    undefined,
     priority,
   );
 }
@@ -22,7 +21,6 @@ const warnings = {
         status: 200,
         body: [],
       },
-      undefined,
       priority,
     );
   },
@@ -39,7 +37,6 @@ const tasks = {
           tasks: [],
         },
       },
-      undefined,
       priority,
     );
   },

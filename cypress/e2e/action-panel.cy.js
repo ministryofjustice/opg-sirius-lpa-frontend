@@ -461,31 +461,22 @@ describe("Action Panel", () => {
       draftListUrl,
       "GET",
       { status: 200, body: [firstDraft, secondDraft] },
+      1,
       {
         scenarioName,
         requiredScenarioState: "Started",
         newScenarioState: "first-draft-published",
       },
     );
-    cy.addMock(
-      draftListUrl,
-      "GET",
-      { status: 200, body: [secondDraft] },
-      {
-        scenarioName,
-        requiredScenarioState: "first-draft-published",
-        newScenarioState: "second-draft-published",
-      },
-    );
-    cy.addMock(
-      draftListUrl,
-      "GET",
-      { status: 200, body: [] },
-      {
-        scenarioName,
-        requiredScenarioState: "second-draft-published",
-      },
-    );
+    cy.addMock(draftListUrl, "GET", { status: 200, body: [secondDraft] }, 1, {
+      scenarioName,
+      requiredScenarioState: "first-draft-published",
+      newScenarioState: "second-draft-published",
+    });
+    cy.addMock(draftListUrl, "GET", { status: 200, body: [] }, 1, {
+      scenarioName,
+      requiredScenarioState: "second-draft-published",
+    });
     cy.addMock("/lpa-api/v1/documents/donor-draft", "GET", {
       status: 200,
       body: firstDraft,

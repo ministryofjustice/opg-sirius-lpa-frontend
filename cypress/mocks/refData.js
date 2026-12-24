@@ -9,7 +9,6 @@ const countries = {
         status: 200,
         body: countriesArray,
       },
-      undefined,
       priority,
     );
   },
@@ -21,7 +20,6 @@ const countries = {
         status: 200,
         body: [{ handle: "GB", label: "Great Britain" }],
       },
-      undefined,
       priority,
     );
   },

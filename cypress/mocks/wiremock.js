@@ -1,4 +1,4 @@
-async function addMock(url, method, response, scenario, priority = 1) {
+async function addMock(url, method, response, priority = 1, scenario = {}) {
   let presignMock = null;
 
   if (
@@ -8,13 +8,7 @@ async function addMock(url, method, response, scenario, priority = 1) {
     // if we need to mock this route there is a good chance the test hits
     // /lpa-details, and will therefore need to also mock with query
     // ?presignImages, but assign a lower priority, so it can be overwritten
-    presignMock = addMock(
-      url + "?presignImages",
-      "GET",
-      response,
-      undefined,
-      2,
-    );
+    presignMock = addMock(url + "?presignImages", "GET", response, 2);
   }
 
   if (typeof response.body !== "string") {

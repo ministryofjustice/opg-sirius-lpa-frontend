@@ -2,8 +2,8 @@ import { addMock, reset } from "../mocks/wiremock";
 
 Cypress.Commands.add(
   "addMock",
-  async (url, method, response, scenario, priority) => {
-    await addMock(url, method, response, scenario, priority);
+  async (url, method, response, priority, scenario = {}) => {
+    await addMock(url, method, response, priority, scenario);
   },
 );
 
