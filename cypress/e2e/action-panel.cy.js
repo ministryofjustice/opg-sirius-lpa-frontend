@@ -418,6 +418,121 @@ describe("Action Panel", () => {
     cy.get(".action-panel__form").contains("Edit draft document");
   });
 
+  it("publishes both recipient drafts without refreshing between them", () => {
+    const firstDraft = {
+      correspondent: {
+        firstname: "Donor",
+        id: 33,
+        surname: "Example",
+      },
+      content: "Test content",
+      createdDate: "15/12/2022 13:41:04",
+      filename: "LP-A.pdf",
+      id: 2,
+      systemType: "LP-A",
+      type: "Draft",
+      uuid: "donor-draft",
+    };
+    const secondDraft = {
+      ...firstDraft,
+      correspondent: {
+        firstname: "Attorney",
+        id: 44,
+        surname: "Example",
+      },
+      id: 1,
+      uuid: "attorney-draft",
+    };
+    const draftListUrl = "/lpa-api/v1/lpas/34/documents?type[]=Draft";
+    const scenarioName = "publish-two-recipient-drafts";
+
+    cy.addMock("/lpa-api/v1/cases/34", "GET", {
+      status: 200,
+      body: {
+        id: 34,
+        caseType: "LPA",
+        caseSubtype: "pfa",
+        donor: { id: 33 },
+        attorneys: [{ id: 44, systemStatus: true }],
+        uId: "7000-1234-1234",
+      },
+    });
+    cy.addMock(
+      draftListUrl,
+      "GET",
+      { status: 200, body: [firstDraft, secondDraft] },
+      1,
+      {
+        scenarioName,
+        requiredScenarioState: "Started",
+        newScenarioState: "first-draft-published",
+      },
+    );
+    cy.addMock(draftListUrl, "GET", { status: 200, body: [secondDraft] }, 1, {
+      scenarioName,
+      requiredScenarioState: "first-draft-published",
+      newScenarioState: "second-draft-published",
+    });
+    cy.addMock(draftListUrl, "GET", { status: 200, body: [] }, 1, {
+      scenarioName,
+      requiredScenarioState: "second-draft-published",
+    });
+    cy.addMock("/lpa-api/v1/documents/donor-draft", "GET", {
+      status: 200,
+      body: firstDraft,
+    });
+    cy.addMock("/lpa-api/v1/documents/attorney-draft", "GET", {
+      status: 200,
+      body: secondDraft,
+    });
+    cy.addMock("/lpa-api/v1/templates/lpa", "GET", {
+      status: 200,
+      body: {
+        "LP-A": {
+          label: "LPA Registered Notification",
+          inserts: {},
+          govukNotify: false,
+        },
+      },
+    });
+    cy.addMock("/lpa-api/v1/documents/donor-draft", "PUT", {
+      status: 200,
+      body: {},
+    });
+    cy.addMock("/lpa-api/v1/lpas/34/documents", "POST", {
+      status: 201,
+      body: { id: 3, uuid: "published-donor-document" },
+    });
+    cy.addMock("/lpa-api/v1/documents/donor-draft", "DELETE", {
+      status: 204,
+    });
+    cy.addMock("/lpa-api/v1/documents/attorney-draft", "PUT", {
+      status: 200,
+      body: {},
+    });
+    cy.addMock("/lpa-api/v1/lpas/34/documents", "POST", {
+      status: 201,
+      body: { id: 4, uuid: "published-attorney-document" },
+    });
+    cy.addMock("/lpa-api/v1/documents/attorney-draft", "DELETE", {
+      status: 204,
+    });
+
+    cy.get("button#action-panel-button-retrieve-draft").click();
+    cy.get("#f-document").should("have.value", "donor-draft");
+    cy.contains("button", "Publish draft").click();
+
+    cy.get(".action-panel__form").should("contain", "Edit draft document");
+    cy.get("#f-document").should("have.value", "attorney-draft");
+    cy.get("#documentTextEditor").should("contain", "Test content");
+
+    // Let any zero-delay meta refresh run before publishing the next draft.
+    cy.wait(5000);
+    cy.get("#f-document").should("have.value", "attorney-draft");
+    cy.contains("button", "Publish draft").click();
+    cy.get(".action-panel__form").should("not.exist");
+  });
+
   it("displays the change status button on the action panel", () => {
     cy.get("#actions-content").should("be.visible");
     cy.get("#actions-content").contains("Change status");

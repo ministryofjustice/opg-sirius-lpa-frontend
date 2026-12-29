@@ -6,7 +6,9 @@
 
         {{ if .Success }}
             {{ template "success-banner" "Draft document published" }}
-            <meta http-equiv="Refresh" content="0" />
+            {{ if not .Documents }}
+                <meta http-equiv="Refresh" content="0" />
+            {{ end }}
         {{ else if .SaveAndExit }}
             <meta http-equiv="Refresh" content="0" />
         {{ else if .PreviewDraft }}
@@ -69,7 +71,9 @@
             {{ template "error-summary" .Error }}
 
             {{ if .Success }}
-                <meta data-app-reload="reload-timeline"/>
+                {{ if not .Documents }}
+                    <meta data-app-reload="reload-timeline"/>
+                {{ end }}
                 {{ template "success-banner" "Draft document published" }}
             {{ else if .SaveAndExit }}
                 <meta data-app-reload="saveAndExit"/>
