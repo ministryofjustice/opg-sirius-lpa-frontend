@@ -35,7 +35,8 @@
 
 {{ define "main" }}
     <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds">
+        <div class="govuk-grid-column-full">
+            <meta data-app-action-panel-view-state="wide"/>
             <div class="govuk-body">
                 <a href="{{ prefix (printf "/update-lpa?id=%d&caseId=%d%s#accordion-create-lpa-heading-2" .DonorId .CaseId .FlowQuery) }}" class="govuk-back-link">Back</a>
                 <div class="app-!-float-right">{{ .SubType }} {{ .UID }}</div>
