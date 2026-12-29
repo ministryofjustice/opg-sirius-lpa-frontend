@@ -278,9 +278,9 @@
 				Skip
 			</button>
 
-			<ul class="govuk-tabs__list">
+			<ul id="document-insert-tabs" class="govuk-tabs__list">
 				{{ range .DocumentInsertKeys }}
-					<li class="govuk-tabs__list-item" data-module="tab-link" id="{{ . }}">
+					<li class="govuk-tabs__list-item" data-module="tab-link" id="tab-{{ . }}">
 						<a class="govuk-tabs__tab" href="#{{ . }}">
 							{{ capitalise . }}
 						</a>
@@ -289,7 +289,7 @@
 			</ul>
 
 			{{ range $k := .DocumentInsertKeys }}
-				<div class="govuk-tabs__panel app-tabs__panel--compact" data-module="tab-content" id="{{ $k }}">
+				<div class="govuk-tabs__panel app-tabs__panel--compact" data-module="tab-content" id="tab-{{ $k }}">
 					<div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
 						<table class="govuk-table app-table--compact">
 							<tbody class="govuk-table__body app-!-td-last-child-no-border">
@@ -387,7 +387,7 @@
 						Skip
 					</button>
 					<div class="govuk-tabs" data-module="govuk-tabs">
-						<ul class="govuk-tabs__list"></ul>
+						<ul id="document-insert-tabs" class="govuk-tabs__list"></ul>
 					</div>
 				</div>
 			</template>
