@@ -9,5 +9,9 @@
   },
   "dependencies": {
     "pa11y-ci": "^5.0.0"
+  },
+  "overrides": {
+    "domutils": "^4.1.2",
+    "parse5": "^8.1.1"
   }
 }
