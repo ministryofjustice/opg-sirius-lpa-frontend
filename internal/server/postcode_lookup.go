@@ -15,7 +15,17 @@ func SearchPostcode(client PostcodeLookupClient) Handler {
 	return func(w http.ResponseWriter, r *http.Request) error {
 		ctx := getContext(r)
 
-		addresses, err := client.PostcodeLookup(ctx, r.FormValue("postcode"))
+		postcode := r.FormValue("postcode")
+		if postcode == "" {
+			return sirius.ValidationError{
+				Detail: "Enter a UK postcode",
+				Field: sirius.FieldErrors{
+					"postcode": {"reason": "Enter a UK postcode"},
+				},
+			}
+		}
+
+		addresses, err := client.PostcodeLookup(ctx, postcode)
 		if err != nil {
 			return err
 		}

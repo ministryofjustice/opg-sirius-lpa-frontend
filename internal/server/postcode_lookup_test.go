@@ -50,6 +50,22 @@ func TestGetPostcodeLookup(t *testing.T) {
 	assert.Equal(t, expectedAddresses, addresses)
 }
 
+func TestGetPostcodeLookupWhenEmptyPostcode(t *testing.T) {
+	expectedError := sirius.ValidationError{
+		Detail: "Enter a UK postcode",
+		Field: sirius.FieldErrors{
+			"postcode": {"reason": "Enter a UK postcode"},
+		},
+	}
+	client := &mockPostcodeLookupClient{}
+	req, _ := http.NewRequest(http.MethodGet, "/", nil)
+
+	w := httptest.NewRecorder()
+	err := SearchPostcode(client)(w, req)
+
+	assert.Equal(t, expectedError, err)
+}
+
 func TestGetPostcodeLookupWhenError(t *testing.T) {
 	client := &mockPostcodeLookupClient{}
 	client.

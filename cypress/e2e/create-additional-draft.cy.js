@@ -82,6 +82,7 @@ describe("Create Additional Digital LPA draft", () => {
 
     cy.contains("Enter a UK postcode")
       .nextUntil(".govuk-input")
+      .eq(1)
       .next()
       .type("SW1A 1AA");
     cy.contains("Look up UK postcode").click();
