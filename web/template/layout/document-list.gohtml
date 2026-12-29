@@ -125,42 +125,70 @@
                     <thead class="govuk-table__head">
                     <tr class="govuk-table__row">
                         <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">Select</span></th>
-                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "name-az" }}aria-sort="ascending"{{ else if eq .SortOrder "name-za" }}aria-sort="descending"{{ end }}>
+                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "name-az" }}aria-sort="ascending"{{ else if eq .SortOrder "name-za" }}aria-sort="descending"{{ else }}aria-sort="none"{{ end }}>
                             {{ if .Comparing }}
                                 Name
                             {{ else }}
-                                <a class="govuk-link" href="{{ $nameSortURL }}" hx-get="{{ $nameSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
-                                    Name{{ if eq .SortOrder "name-az" }} <span aria-hidden="true">&uarr;</span>{{ else if eq .SortOrder "name-za" }} <span aria-hidden="true">&darr;</span>{{ end }}
-                                </a>
+                                <button type="submit" name="sort" value="{{ $nameSort }}" hx-get="{{ $nameSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Name
+                                    {{ if eq .SortOrder "name-az" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
+                                    {{ else if eq .SortOrder "name-za" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
+                                    {{ else }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z" fill="currentColor"/><path d="M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z" fill="currentColor"/></svg>
+                                    {{ end }}
+                                </button>
                             {{ end }}
                         </th>
                         {{ if $multiCaseSelected }}
-                            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "case-low-high" }}aria-sort="ascending"{{ else if eq .SortOrder "case-high-low" }}aria-sort="descending"{{ end }}>
+                            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "case-low-high" }}aria-sort="ascending"{{ else if eq .SortOrder "case-high-low" }}aria-sort="descending"{{ else }}aria-sort="none"{{ end }}>
                                 {{ if .Comparing }}
                                     Case number
                                 {{ else }}
-                                    <a class="govuk-link" href="{{ $caseSortURL }}" hx-get="{{ $caseSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
-                                        Case number{{ if eq .SortOrder "case-low-high" }} <span aria-hidden="true">&uarr;</span>{{ else if eq .SortOrder "case-high-low" }} <span aria-hidden="true">&darr;</span>{{ end }}
-                                    </a>
+                                    <button type="submit" name="sort" value="{{ $caseSort }}" hx-get="{{ $caseSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                        Case number
+                                        {{ if eq .SortOrder "case-low-high" }}
+                                            <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
+                                        {{ else if eq .SortOrder "case-high-low" }}
+                                            <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
+                                        {{ else }}
+                                            <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z" fill="currentColor"/><path d="M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z" fill="currentColor"/></svg>
+                                        {{ end }}
+                                    </button>
                                 {{ end }}
                             </th>
                         {{ end }}
-                        <th scope="col" class="govuk-table__header app-table__header--date" {{ if .Comparing }}aria-sort="ascending"{{ else if eq .SortOrder "date-new-old" }}aria-sort="descending"{{ else if eq .SortOrder "date-old-new" }}aria-sort="ascending"{{ end }}>
+                        <th scope="col" class="govuk-table__header app-table__header--date" {{ if .Comparing }}aria-sort="ascending"{{ else if eq .SortOrder "date-new-old" }}aria-sort="descending"{{ else if eq .SortOrder "date-old-new" }}aria-sort="ascending"{{ else }}aria-sort="none"{{ end }}>
                             {{ if .Comparing }}
                                 Date created
                             {{ else }}
-                                <a class="govuk-link" href="{{ $dateSortURL }}" hx-get="{{ $dateSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
-                                    Date created{{ if eq .SortOrder "date-new-old" }} <span aria-hidden="true">&darr;</span>{{ else if eq .SortOrder "date-old-new" }} <span aria-hidden="true">&uarr;</span>{{ end }}
-                                </a>
+                                <button type="submit" name="sort" value="{{ $dateSort }}" hx-get="{{ $dateSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Date created
+                                    {{ if eq .SortOrder "date-new-old" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
+                                    {{ else if eq .SortOrder "date-old-new" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
+                                    {{ else }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z" fill="currentColor"/><path d="M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z" fill="currentColor"/></svg>
+                                    {{ end }}
+                                </button>
                             {{ end }}
                         </th>
-                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "type-az" }}aria-sort="ascending"{{ else if eq .SortOrder "type-za" }}aria-sort="descending"{{ end }}>
+                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "type-az" }}aria-sort="ascending"{{ else if eq .SortOrder "type-za" }}aria-sort="descending"{{ else }}aria-sort="none"{{ end }}>
                             {{ if .Comparing }}
                                 Type
                             {{ else }}
-                                <a class="govuk-link" href="{{ $typeSortURL }}" hx-get="{{ $typeSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
-                                    Type{{ if eq .SortOrder "type-az" }} <span aria-hidden="true">&uarr;</span>{{ else if eq .SortOrder "type-za" }} <span aria-hidden="true">&darr;</span>{{ end }}
-                                </a>
+                                <button type="submit" name="sort" value="{{ $typeSort }}" hx-get="{{ $typeSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Type
+                                    {{ if eq .SortOrder "type-az" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
+                                    {{ else if eq .SortOrder "type-za" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
+                                    {{ else }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z" fill="currentColor"/><path d="M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z" fill="currentColor"/></svg>
+                                    {{ end }}
+                                </button>
                             {{ end }}
                         </th>
                     </tr>

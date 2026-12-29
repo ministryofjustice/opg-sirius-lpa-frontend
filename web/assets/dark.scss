@@ -238,7 +238,7 @@ $color-dark-bg-grey: #363639;
     white-space: pre-line;
   }
 
-  .govuk-table[data-module="moj-sortable-table"] {
+  .govuk-table {
     [aria-sort] button {
       color: govuk-colour("white");
     }

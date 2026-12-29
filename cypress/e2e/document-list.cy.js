@@ -418,8 +418,8 @@ describe("View documents", () => {
     cy.contains("Name");
     cy.contains("Case number");
     cy.contains("th", "Case number")
-      .find("a")
-      .should("have.attr", "href")
+      .find("button")
+      .should("have.attr", "hx-get")
       .and("include", "sort=case-low-high");
     cy.contains("Date created");
     cy.contains("Type");
@@ -514,19 +514,23 @@ describe("View documents", () => {
     cy.contains("Documents (2)");
 
     cy.get("table[data-module='moj-sortable-table']").should("not.exist");
-    cy.get("th button").should("not.exist");
-    cy.get("th[aria-sort]").should("not.exist");
+    cy.get("th button").should("have.length.at.least", 1);
+    cy.get("th[aria-sort='none']").should("have.length.at.least", 1);
+    cy.contains("th", "Name").find("svg").should("have.attr", "aria-hidden", "true");
 
     cy.contains("th", "Date created")
-      .find("a")
-      .should("have.attr", "href")
+      .find("button")
+      .should("have.attr", "hx-get")
       .and("include", "sort=date-new-old");
+    cy.contains("th", "Date created")
+      .find("svg")
+      .should("have.attr", "aria-hidden", "true");
     cy.contains("th", "Type")
-      .find("a")
-      .should("have.attr", "href")
+      .find("button")
+      .should("have.attr", "hx-get")
       .and("include", "sort=type-az");
 
-    cy.contains("th", "Name").find("a").click();
+    cy.contains("th", "Name").find("button").click();
     cy.wait("@sortNameAscending").then(({ request }) => {
       expect(request.headers["hx-request"]).to.equal("true");
       expect(new URL(request.url).searchParams.getAll("uid[]")).to.deep.equal([
@@ -535,7 +539,7 @@ describe("View documents", () => {
     });
     cy.contains("th", "Name").should("have.attr", "aria-sort", "ascending");
 
-    cy.contains("th", "Name").find("a").click();
+    cy.contains("th", "Name").find("button").click();
     cy.wait("@sortNameDescending");
     cy.contains("th", "Name").should("have.attr", "aria-sort", "descending");
     cy.get("tbody tr td:nth-child(2) a").then(($links) => {
@@ -621,7 +625,7 @@ describe("View documents", () => {
 
     cy.contains("Documents (2)");
 
-    cy.contains("th", "Date created").should("not.have.attr", "aria-sort");
+    cy.contains("th", "Date created").should("have.attr", "aria-sort", "none");
 
     cy.get("tbody tr td:nth-child(3)").then(($elems) => {
       const dates = [...$elems].map((elem) => elem.textContent.trim());
@@ -1199,7 +1203,7 @@ describe("sort by dropdown", () => {
   it("updates header sort state when using the dropdown", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
     selectSort("name-az");
-    cy.get("th button").should("not.exist");
+    cy.get("th button").should("have.length.at.least", 1);
     cy.contains("th", "Name").should("have.attr", "aria-sort", "ascending");
   });
 });
