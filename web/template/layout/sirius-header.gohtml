@@ -8,13 +8,15 @@
                             {{ template "header-button" headerBarButton "Return to timeline" (sirius (printf "/lpa/person/%d/%s" .DonorID .SelectedCaseIds)) "icon-backtotimeline" }}
                         </div>
                     {{ end }}
-                    {{ if .Person }}
+                    {{ if ne .Person.ID 0 }}
                         <h1 aria-live="polite">
                             {{- .Person.Firstname -}}
                             {{- if .Person.Middlenames }} {{ .Person.Middlenames }}{{ end }}
                             {{- " " -}}{{ .Person.Surname }}
                             <span class="light">{{ .Person.PersonType }}</span>
                         </h1>
+                    {{ else }}
+                        <h1 aria-live="polite">Case <span class="light">Home</span></h1>
                     {{ end }}
                     <div class="sirius-header__actions">
                         {{ if .HeaderButtons.Documents }}
