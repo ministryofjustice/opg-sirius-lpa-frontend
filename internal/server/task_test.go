@@ -560,23 +560,23 @@ func TestPostTaskWhenValidationError(t *testing.T) {
 		field            string
 		value            string
 		assigneeUserName string
-		shouldMapError   bool
+		userErr          map[string]string
+		teamErr          map[string]string
 	}{
 		"team": {
-			field:          "assigneeTeam",
-			value:          "66",
-			shouldMapError: true,
+			field:   "assigneeTeam",
+			value:   "66",
+			teamErr: map[string]string{"problem": "Because"},
 		},
 		"user": {
 			field:            "assigneeUser",
 			value:            "66:Some user",
 			assigneeUserName: "Some user",
-			shouldMapError:   false,
+			userErr:          map[string]string{"problem": "Because"},
 		},
 		"caseOwner": {
-			field:          "assigneeUser",
-			value:          "",
-			shouldMapError: true,
+			field: "assigneeUser",
+			value: "",
 		},
 	}
 
@@ -609,10 +609,8 @@ func TestPostTaskWhenValidationError(t *testing.T) {
 				}})
 
 			expectedErrors := sirius.FieldErrors{
-				"field": {"reason": "Description"},
-			}
-			if tc.shouldMapError {
-				expectedErrors[tc.field] = map[string]string{"problem": "Because"}
+				"field":  {"reason": "Description"},
+				tc.field: {"problem": "Because"},
 			}
 
 			template := &mockTemplate{}
@@ -633,6 +631,8 @@ func TestPostTaskWhenValidationError(t *testing.T) {
 						AssigneeID:  assigneeID,
 					},
 					AssigneeUserName: tc.assigneeUserName,
+					AssigneeUserErr:  tc.userErr,
+					AssigneeTeamErr:  tc.teamErr,
 				}).
 				Return(nil)
 
@@ -656,6 +656,87 @@ func TestPostTaskWhenValidationError(t *testing.T) {
 
 			resp := w.Result()
 			assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
+		})
+	}
+}
+
+func TestPostTaskWhenAssigneeNotSelected(t *testing.T) {
+	testCases := map[string]struct {
+		field   string
+		userErr map[string]string
+		teamErr map[string]string
+	}{
+		"user": {
+			field:   "assigneeUser",
+			userErr: map[string]string{"": "Select a user"},
+		},
+		"team": {
+			field:   "assigneeTeam",
+			teamErr: map[string]string{"": "Select a team"},
+		},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			task := sirius.TaskRequest{
+				Type:        "Some task type",
+				DueDate:     "2022-03-04",
+				Name:        "Do this",
+				Description: "Please",
+			}
+
+			client := &mockTaskClient{}
+			client.
+				On("TaskTypes", mock.Anything).
+				Return([]string{"a", "b"}, nil)
+			client.
+				On("Teams", mock.Anything).
+				Return([]sirius.Team{{ID: 1, DisplayName: "A Team"}}, nil)
+			client.
+				On("Case", mock.Anything, 123).
+				Return(sirius.Case{UID: "7000-0000-0000", CaseType: "LPA"}, nil)
+			client.
+				On("CreateTask", mock.Anything, 123, task).
+				Return(sirius.ValidationError{Field: sirius.FieldErrors{
+					"assigneeId": {"notBetween": "Values must be greater than or equal to 1. Received \"0\""},
+				}})
+
+			template := &mockTemplate{}
+			template.
+				On("Func", mock.Anything, taskData{
+					AssignTo:  name,
+					TaskTypes: []string{"a", "b"},
+					Teams:     []sirius.Team{{ID: 1, DisplayName: "A Team"}},
+					Entity:    "LPA 7000-0000-0000",
+					CaseUID:   "7000-0000-0000",
+					CaseID:    123,
+					Error: sirius.ValidationError{Field: sirius.FieldErrors{
+						tc.field: {"": "Assignee not set"},
+					}},
+					Task:            task,
+					AssigneeUserErr: tc.userErr,
+					AssigneeTeamErr: tc.teamErr,
+				}).
+				Return(nil)
+
+			form := url.Values{
+				"assignTo":    {name},
+				"taskType":    {"Some task type"},
+				"dueDate":     {"2022-03-04"},
+				"name":        {"Do this"},
+				"description": {"Please"},
+			}
+
+			r, _ := http.NewRequest(http.MethodPost, "/?id=123", strings.NewReader(form.Encode()))
+			r.Header.Add("Content-Type", formUrlEncoded)
+			w := httptest.NewRecorder()
+
+			err := Task(client, template.Func)(w, r)
+			assert.Nil(t, err)
+
+			resp := w.Result()
+			assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
+			mock.AssertExpectationsForObjects(t, client, template)
 		})
 	}
 }
