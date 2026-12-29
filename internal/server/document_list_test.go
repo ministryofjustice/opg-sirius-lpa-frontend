@@ -1,9 +1,11 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
@@ -12,6 +14,11 @@ import (
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/sirius"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 )
 
 type mockDocumentListClient struct {
@@ -567,6 +574,63 @@ func TestDocumentListShowsValidationErrorWhenNoDocumentsSelected(t *testing.T) {
 	assert.Equal(t, 1, got.Pane)
 
 	client.AssertNotCalled(t, "DownloadMultiple")
+}
+
+func TestDocumentListRecordsPerformanceSpans(t *testing.T) {
+	exporter := tracetest.NewInMemoryExporter()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+	previousProvider := otel.GetTracerProvider()
+	otel.SetTracerProvider(provider)
+	t.Cleanup(func() {
+		otel.SetTracerProvider(previousProvider)
+		assert.NoError(t, provider.Shutdown(context.Background()))
+	})
+
+	client := &mockDocumentListClient{}
+	client.
+		On("CasesByDonor", mock.Anything, 82).
+		Return([]sirius.Case{}, nil)
+	client.
+		On("GetPersonDocuments", mock.Anything, 82, mock.Anything).
+		Return(sirius.DocumentList{}, nil)
+	client.
+		On("Person", mock.Anything, 82).
+		Run(func(args mock.Arguments) {
+			_, span := otel.Tracer("test").Start(args.Get(0).(sirius.Context).Context, "person-call")
+			span.End()
+		}).
+		Return(expectedDonor, nil)
+	client.
+		On("GetUserPermissions", mock.Anything).
+		Return(sirius.Permissions{}, nil)
+	client.
+		On("PersonReferences", mock.Anything, 82).
+		Return([]sirius.PersonReference{}, nil)
+
+	template := &mockTemplate{}
+	template.On("Func", mock.Anything, mock.Anything).Return(nil)
+
+	server := newMockServer("/donor/{id}/documents", DocumentList(client, template.Func))
+	ctx, requestSpan := provider.Tracer("test").Start(context.Background(), "request")
+	request := httptest.NewRequest(http.MethodGet, "/donor/82/documents?sort=name-az", nil).WithContext(ctx)
+	_, err := server.serve(request)
+	requestSpan.End()
+
+	require.NoError(t, err)
+	mock.AssertExpectationsForObjects(t, client, template)
+
+	spans := make(map[string]tracetest.SpanStub)
+	for _, span := range exporter.GetSpans() {
+		spans[span.Name] = span
+	}
+	for _, name := range []string{"document-list.load-page-data", "document-list.sort", "document-list.render"} {
+		require.Contains(t, spans, name)
+		assert.Equal(t, spans["request"].SpanContext.SpanID(), spans[name].Parent.SpanID())
+		assert.Contains(t, spans[name].Attributes, attribute.Int("document.count", 0))
+	}
+	assert.Contains(t, spans["document-list.sort"].Attributes, attribute.String("sort.order", "name-az"))
+	require.Contains(t, spans, "person-call")
+	assert.Equal(t, spans["document-list.load-page-data"].SpanContext.SpanID(), spans["person-call"].Parent.SpanID())
 }
 
 func TestDocumentListReturnsNoContentWhenComparingAndNoDocumentsSelected(t *testing.T) {

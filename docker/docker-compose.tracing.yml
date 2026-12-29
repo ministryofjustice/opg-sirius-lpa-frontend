@@ -1,0 +1,29 @@
+services:
+  lpa-frontend:
+    image: sirius-lpa-frontend:tracing
+    build:
+      context: ${LPA_FRONTEND_DIR:?Set LPA_FRONTEND_DIR to the frontend worktree}
+      dockerfile: docker/sirius-lpa-frontend/Dockerfile
+    environment:
+      TRACING_ENABLED: "1"
+    ports:
+      - "127.0.0.1:16686:16686"
+
+  jaeger:
+    profiles: ["tracing"]
+    image: jaegertracing/all-in-one:1.76.0
+    network_mode: "service:lpa-frontend"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+  frontend-app:
+    environment:
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lpa-frontend:4318
+
+  api-app:
+    environment:
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lpa-frontend:4318

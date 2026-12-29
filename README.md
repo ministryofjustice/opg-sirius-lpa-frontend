@@ -120,6 +120,67 @@ If you get an error message No version of Cypress is installed in:..... try runn
 npm ci cypress
 ```
 
+### Diagnosing document list performance
+
+With `TRACING_ENABLED=1` and an OTLP gRPC collector listening on port 4317,
+inspect the document-list request trace. The `document-list.load-page-data`
+span includes the existing Sirius HTTP client spans; compare their durations to
+find slow backend calls. The `document-list.sort` and `document-list.render`
+spans measure sorting and template execution respectively. Each records the
+document count, and the sort span records the selected sort order. Rendering
+can include time spent writing the response.
+
+To trace the frontend within the local `opg-sirius` stack, first start Sirius
+normally. From the `opg-sirius` directory, set `LPA_FRONTEND_DIR` to the
+absolute path of this frontend worktree, then run:
+
+```sh
+export LPA_FRONTEND_DIR=/absolute/path/to/opg-sirius-lpa-frontend
+docker compose -f docker-compose.yml -f docker-compose.override.yml \
+  -f "$LPA_FRONTEND_DIR/docker/docker-compose.tracing.yml" \
+  --profile tracing up -d --build jaeger
+docker compose exec -T frontend-proxy nginx -s reload
+```
+
+This builds the frontend from the specified worktree and recreates its Sirius
+container with tracing enabled. The Jaeger service shares its network namespace
+because the frontend's collector address is fixed at `0.0.0.0:4317`. The
+tracing override also enables trace export in the Sirius PHP frontend and API.
+Recreate those services to pick up the settings:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.override.yml \
+  -f "$LPA_FRONTEND_DIR/docker/docker-compose.tracing.yml" \
+  --profile tracing up -d --no-deps frontend-app api-app
+docker compose exec -T frontend nginx -s reload
+docker compose exec -T api nginx -s reload
+```
+
+Only include the tracing override when using this profile. Recreating these
+services briefly interrupts requests, and tracing can affect performance. The
+Nginx reloads refresh the PHP services' addresses after they are recreated.
+
+Open the document list through Sirius or sort a column, then visit
+http://localhost:16686, select the frontend service and find its request trace.
+To stop tracing and restore the usual frontend image:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.override.yml \
+  -f "$LPA_FRONTEND_DIR/docker/docker-compose.tracing.yml" \
+  --profile tracing stop jaeger
+docker compose -f docker-compose.yml -f docker-compose.override.yml \
+  up -d --no-deps --force-recreate lpa-frontend frontend-app api-app
+docker compose exec -T frontend-proxy nginx -s reload
+docker compose exec -T frontend nginx -s reload
+docker compose exec -T api nginx -s reload
+```
+
+Use the browser's Network and Performance panels when opening the list or
+sorting a column to compare request time with client-side processing and
+painting. The spans measure server work, not browser rendering. Avoid sharing
+request URLs, database spans or other trace details that may contain personal
+information. Jaeger stores these local traces in memory.
+
 ## Development
 
 For CI Like linting locally you can run

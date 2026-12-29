@@ -11,6 +11,9 @@ import (
 
 	"github.com/ministryofjustice/opg-go-common/template"
 	"github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/sirius"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 )
 
 type DocumentListClient interface {
@@ -47,6 +50,7 @@ type documentPageData struct {
 
 func DocumentList(client DocumentListClient, tmpl template.Template) Handler {
 	return func(w http.ResponseWriter, r *http.Request) error {
+		tracer := otel.Tracer("github.com/ministryofjustice/opg-sirius-lpa-frontend/internal/server")
 		ctx := getContext(r)
 		if err := r.ParseForm(); err != nil {
 			return err
@@ -89,10 +93,15 @@ func DocumentList(client DocumentListClient, tmpl template.Template) Handler {
 			validationErr.Detail = "Select one or more documents and try again."
 		}
 
-		pageVars, err := GetPageValues(client, r, true)
+		pageVarsContext, pageVarsSpan := tracer.Start(r.Context(), "document-list.load-page-data")
+		pageVars, err := GetPageValues(client, r.WithContext(pageVarsContext), true)
 		if err != nil {
+			pageVarsSpan.SetStatus(codes.Error, "failed to load document-list data")
+			pageVarsSpan.End()
 			return err
 		}
+		pageVarsSpan.SetAttributes(attribute.Int("document.count", len(pageVars.DocumentList.Documents)))
+		pageVarsSpan.End()
 
 		if pageVars.DonorID == 0 {
 			return errors.New("donor not found")
@@ -102,7 +111,13 @@ func DocumentList(client DocumentListClient, tmpl template.Template) Handler {
 		sortOrder := ""
 		if !compareView {
 			sortOrder = validatedDocumentSort(r.FormValue("sort"), multipleCasesSelected)
+			_, sortSpan := tracer.Start(r.Context(), "document-list.sort")
+			sortSpan.SetAttributes(
+				attribute.Int("document.count", len(pageVars.DocumentList.Documents)),
+				attribute.String("sort.order", sortOrder),
+			)
 			sortDocuments(pageVars.DocumentList.Documents, sortOrder)
+			sortSpan.End()
 		}
 
 		successMessage := ""
@@ -152,7 +167,14 @@ func DocumentList(client DocumentListClient, tmpl template.Template) Handler {
 		data.HasV1PersonsGetPermission = pageVars.HasV1PersonsGetPermission
 		data.HasV1PersonsCasesGetPermission = pageVars.HasV1PersonsCasesGetPermission
 
-		return tmpl(w, data)
+		_, renderSpan := tracer.Start(r.Context(), "document-list.render")
+		renderSpan.SetAttributes(attribute.Int("document.count", len(pageVars.DocumentList.Documents)))
+		err = tmpl(w, data)
+		if err != nil {
+			renderSpan.SetStatus(codes.Error, "failed to render document list")
+		}
+		renderSpan.End()
+		return err
 	}
 }
 
