@@ -535,6 +535,9 @@ describe("View documents", () => {
     cy.contains("th", "Name").find("button").click();
     cy.wait("@sortNameAscending").then(({ request }) => {
       expect(request.headers["hx-request"]).to.equal("true");
+      expect(new URL(request.url).searchParams.getAll("sort")).to.deep.equal([
+        "name-az",
+      ]);
       expect(new URL(request.url).searchParams.getAll("uid[]")).to.deep.equal([
         "7000-5678-5678",
       ]);
@@ -547,6 +550,28 @@ describe("View documents", () => {
     cy.get("tbody tr td:nth-child(2) a").then(($links) => {
       const names = [...$links].map((el) => el.textContent.trim());
       expect(names).to.deep.equal(["Z Document", "A Document"]);
+    });
+  });
+
+  it("sends one sort parameter for each header with multiple cases", () => {
+    cy.visit("/donor/1/documents?uid[]=7000-1234-1234&uid[]=7000-5678-5678");
+    cy.intercept("GET", "/donor/1/documents*").as("sortDocuments");
+
+    [
+      ["Name", "name-az"],
+      ["Case number", "case-low-high"],
+      ["Date created", "date-new-old"],
+      ["Type", "type-az"],
+    ].forEach(([header, sort]) => {
+      cy.contains("th", header).find("button").click();
+      cy.wait("@sortDocuments").then(({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(params.getAll("sort")).to.deep.equal([sort]);
+        expect(params.getAll("uid[]")).to.deep.equal([
+          "7000-1234-1234",
+          "7000-5678-5678",
+        ]);
+      });
     });
   });
 

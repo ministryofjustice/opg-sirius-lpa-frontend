@@ -129,7 +129,7 @@
                             {{ if .Comparing }}
                                 Name
                             {{ else }}
-                                <button type="submit" name="sort" value="{{ $nameSort }}" hx-get="{{ $nameSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                <button type="submit" name="sort" value="{{ $nameSort }}" hx-get="{{ $nameSortURL }}" hx-params="not sort" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
                                     Name
                                     {{ if eq .SortOrder "name-az" }}
                                         <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
@@ -146,7 +146,7 @@
                                 {{ if .Comparing }}
                                     Case number
                                 {{ else }}
-                                    <button type="submit" name="sort" value="{{ $caseSort }}" hx-get="{{ $caseSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    <button type="submit" name="sort" value="{{ $caseSort }}" hx-get="{{ $caseSortURL }}" hx-params="not sort" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
                                         Case number
                                         {{ if eq .SortOrder "case-low-high" }}
                                             <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
@@ -163,7 +163,7 @@
                             {{ if .Comparing }}
                                 Date created
                             {{ else }}
-                                <button type="submit" name="sort" value="{{ $dateSort }}" hx-get="{{ $dateSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                <button type="submit" name="sort" value="{{ $dateSort }}" hx-get="{{ $dateSortURL }}" hx-params="not sort" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
                                     Date created
                                     {{ if eq .SortOrder "date-new-old" }}
                                         <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
@@ -179,7 +179,7 @@
                             {{ if .Comparing }}
                                 Type
                             {{ else }}
-                                <button type="submit" name="sort" value="{{ $typeSort }}" hx-get="{{ $typeSortURL }}" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                <button type="submit" name="sort" value="{{ $typeSort }}" hx-get="{{ $typeSortURL }}" hx-params="not sort" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
                                     Type
                                     {{ if eq .SortOrder "type-az" }}
                                         <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
