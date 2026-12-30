@@ -395,6 +395,14 @@ describe("View documents", () => {
     cy.contains("Case number");
     cy.contains("Date created");
     cy.contains("Type");
+
+    cy.intercept("GET", "/donor/1/documents*").as("sortDocuments");
+    cy.contains("th", "Name").find("button").click();
+    cy.wait("@sortDocuments").then(({ request }) => {
+      const params = new URL(request.url).searchParams;
+      expect(params.getAll("sort")).to.deep.equal(["name-az"]);
+      expect(params.getAll("uid[]")).to.deep.equal([]);
+    });
   });
 
   it("on a single case", () => {
@@ -419,8 +427,7 @@ describe("View documents", () => {
     cy.contains("Case number");
     cy.contains("th", "Case number")
       .find("button")
-      .should("have.attr", "hx-get")
-      .and("include", "sort=case-low-high");
+      .should("have.value", "case-low-high");
     cy.contains("Date created");
     cy.contains("Type");
   });
@@ -522,15 +529,11 @@ describe("View documents", () => {
 
     cy.contains("th", "Date created")
       .find("button")
-      .should("have.attr", "hx-get")
-      .and("include", "sort=date-new-old");
+      .should("have.value", "date-new-old");
     cy.contains("th", "Date created")
       .find("svg")
       .should("have.attr", "aria-hidden", "true");
-    cy.contains("th", "Type")
-      .find("button")
-      .should("have.attr", "hx-get")
-      .and("include", "sort=type-az");
+    cy.contains("th", "Type").find("button").should("have.value", "type-az");
 
     cy.contains("th", "Name").find("button").click();
     cy.wait("@sortNameAscending").then(({ request }) => {
