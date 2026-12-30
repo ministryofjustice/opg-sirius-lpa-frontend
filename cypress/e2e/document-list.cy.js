@@ -516,7 +516,9 @@ describe("View documents", () => {
     cy.get("table[data-module='moj-sortable-table']").should("not.exist");
     cy.get("th button").should("have.length.at.least", 1);
     cy.get("th[aria-sort='none']").should("have.length.at.least", 1);
-    cy.contains("th", "Name").find("svg").should("have.attr", "aria-hidden", "true");
+    cy.contains("th", "Name")
+      .find("svg")
+      .should("have.attr", "aria-hidden", "true");
 
     cy.contains("th", "Date created")
       .find("button")
