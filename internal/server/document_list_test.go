@@ -238,6 +238,7 @@ func TestGetDocumentList(t *testing.T) {
 		selectedCaseIds           string
 		path                      string
 		hasV1PersonsGetPermission bool
+		expectedDocumentIDs       []int
 	}{
 		{
 			name:                      "on person with multiple cases",
@@ -249,6 +250,7 @@ func TestGetDocumentList(t *testing.T) {
 			caseIDs:                   []string(nil),
 			path:                      "/donor/82/documents",
 			hasV1PersonsGetPermission: true,
+			expectedDocumentIDs:       []int{928, 639, 443},
 		},
 		{
 			name:                      "on person with one case",
@@ -260,6 +262,7 @@ func TestGetDocumentList(t *testing.T) {
 			selectedCaseIds:           "1",
 			path:                      "/donor/82/documents",
 			hasV1PersonsGetPermission: false,
+			expectedDocumentIDs:       []int{639},
 		},
 		{
 			name:                      "one case specified",
@@ -272,6 +275,7 @@ func TestGetDocumentList(t *testing.T) {
 			selectedCaseIds:           "1",
 			path:                      "/donor/82/documents?uid[]=7000-1234-0000",
 			hasV1PersonsGetPermission: false,
+			expectedDocumentIDs:       []int{639},
 		},
 		{
 			name:                      "multiple cases specified",
@@ -284,11 +288,14 @@ func TestGetDocumentList(t *testing.T) {
 			selectedCaseIds:           "1+2",
 			path:                      "/donor/82/documents?uid[]=7000-1234-0000&uid[]=7000-9876-0000",
 			hasV1PersonsGetPermission: false,
+			expectedDocumentIDs:       []int{639, 443},
 		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			documentList := tc.documentList
+			documentList.Documents = append([]sirius.Document(nil), tc.documentList.Documents...)
 			permissions := sirius.Permissions{}
 			if tc.hasV1PersonsGetPermission {
 				permissions = sirius.Permissions{"v1-persons": sirius.PermissionType{Permissions: []string{"GET"}}}
@@ -299,7 +306,7 @@ func TestGetDocumentList(t *testing.T) {
 				Return(tc.cases, nil)
 			client.
 				On("GetPersonDocuments", mock.Anything, 82, tc.caseIDs).
-				Return(tc.documentList, nil)
+				Return(documentList, nil)
 			client.
 				On("Person", mock.Anything, 82).
 				Return(expectedDonor, nil)
@@ -343,7 +350,17 @@ func TestGetDocumentList(t *testing.T) {
 
 			assert.Equal(t, tc.expectedCases, got.SelectedCases)
 			assert.Equal(t, expectedDonor, got.Person)
-			assert.Equal(t, tc.documentList, got.DocumentList)
+			assert.Equal(t, tc.documentList.Limit, got.DocumentList.Limit)
+			assert.Equal(t, tc.documentList.MetaData, got.DocumentList.MetaData)
+			assert.Equal(t, tc.documentList.Pages, got.DocumentList.Pages)
+			assert.Equal(t, tc.documentList.Total, got.DocumentList.Total)
+			assert.ElementsMatch(t, tc.documentList.Documents, got.DocumentList.Documents)
+			var documentIDs []int
+			for _, document := range got.DocumentList.Documents {
+				documentIDs = append(documentIDs, document.ID)
+			}
+			assert.Equal(t, tc.expectedDocumentIDs, documentIDs)
+			assert.Equal(t, "date-new-old", got.SortOrder)
 			assert.Equal(t, tc.expectedMultiple, got.MultipleCasesSelected)
 			assert.Equal(t, 82, got.DonorID)
 			assert.Equal(t, tc.caseUids, got.CaseUids)

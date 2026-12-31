@@ -102,6 +102,9 @@ func DocumentList(client DocumentListClient, tmpl template.Template) Handler {
 		sortOrder := ""
 		if !compareView {
 			sortOrder = validatedDocumentSort(r.FormValue("sort"), multipleCasesSelected)
+			if sortOrder == "" {
+				sortOrder = "date-new-old"
+			}
 			sortDocuments(pageVars.DocumentList.Documents, sortOrder)
 		}
 

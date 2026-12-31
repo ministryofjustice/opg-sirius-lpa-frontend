@@ -529,7 +529,7 @@ describe("View documents", () => {
 
     cy.contains("th", "Date created")
       .find("button")
-      .should("have.value", "date-new-old");
+      .should("have.value", "date-old-new");
     cy.contains("th", "Date created")
       .find("svg")
       .should("have.attr", "aria-hidden", "true");
@@ -578,7 +578,7 @@ describe("View documents", () => {
     });
   });
 
-  it("sorts by created date", () => {
+  it("defaults to newest first and toggles the created date sort", () => {
     cy.addMock(
       "/lpa-api/v1/persons/1/documents?filter=draft:0,preview:0,case:78&limit=999",
       "GET",
@@ -655,8 +655,31 @@ describe("View documents", () => {
 
     cy.contains("Documents (2)");
 
-    cy.contains("th", "Date created").should("have.attr", "aria-sort", "none");
+    cy.get("#document-sort").should("have.value", "date-new-old");
+    cy.contains("th", "Date created").should(
+      "have.attr",
+      "aria-sort",
+      "descending",
+    );
+    cy.contains("th", "Date created")
+      .find("svg path")
+      .should("have.attr", "d", "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z");
 
+    cy.get("tbody tr td:nth-child(3)").then(($elems) => {
+      const dates = [...$elems].map((elem) => elem.textContent.trim());
+      expect(dates).to.deep.equal([
+        "01/09/2025 10:00:00",
+        "02/09/2024 09:00:00",
+      ]);
+    });
+
+    cy.contains("th", "Date created").find("button").click();
+    cy.contains("th", "Date created").should(
+      "have.attr",
+      "aria-sort",
+      "ascending",
+    );
+    cy.get("#document-sort").should("have.value", "date-old-new");
     cy.get("tbody tr td:nth-child(3)").then(($elems) => {
       const dates = [...$elems].map((elem) => elem.textContent.trim());
       expect(dates).to.deep.equal([
@@ -764,7 +787,9 @@ describe("View documents", () => {
 
     cy.visit("/donor/1/documents");
 
-    cy.get('input[name="document"]').first().check({ force: true });
+    cy.get("#document-5b4f0ad3-1e4a-4a55-b4a7-3f8e3d2bc3b9").check({
+      force: true,
+    });
     cy.contains("button", "Download").click();
 
     cy.wait("@download").then(({ request, response }) => {
@@ -786,7 +811,7 @@ describe("View documents", () => {
     const filename = `selected-multiple-documents-${Date.now()}.pdf`;
 
     cy.addMock(
-      "/lpa-api/v1/documents/download-multiple?id%5B%5D=5b4f0ad3-1e4a-4a55-b4a7-3f8e3d2bc3b9&id%5B%5D=c8e3a1df-7b9b-4d45-94d9-2b8fc0d9e0fd",
+      "/lpa-api/v1/documents/download-multiple?id%5B%5D=c8e3a1df-7b9b-4d45-94d9-2b8fc0d9e0fd&id%5B%5D=5b4f0ad3-1e4a-4a55-b4a7-3f8e3d2bc3b9",
       "GET",
       {
         status: 200,
@@ -802,8 +827,12 @@ describe("View documents", () => {
 
     cy.visit("/donor/1/documents");
 
-    cy.get('input[name="document"]').eq(0).check({ force: true });
-    cy.get('input[name="document"]').eq(1).check({ force: true });
+    cy.get("#document-5b4f0ad3-1e4a-4a55-b4a7-3f8e3d2bc3b9").check({
+      force: true,
+    });
+    cy.get("#document-c8e3a1df-7b9b-4d45-94d9-2b8fc0d9e0fd").check({
+      force: true,
+    });
     cy.contains("button", "Download").click();
 
     cy.wait("@download").then(({ request, response }) => {
@@ -1081,9 +1110,10 @@ describe("sort by dropdown", () => {
     });
   });
 
-  it("renders the dropdown with a default placeholder and all expected options", () => {
+  it("renders the dropdown with the default sort and all expected options", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
     cy.get("#document-sort").should("exist");
+    cy.get("#document-sort").should("have.value", "date-new-old");
     cy.get("#document-sort option[value='']").should(
       "have.text",
       "Select an option",
@@ -1101,6 +1131,25 @@ describe("sort by dropdown", () => {
     expectedOptions.forEach((value) => {
       cy.get(`#document-sort option[value='${value}']`).should("exist");
     });
+  });
+
+  it("uses the default sort for an unsupported or cleared sort", () => {
+    cy.visit("/donor/1/documents?uid[]=7000-5678-5678&sort=unsupported");
+    cy.get("#document-sort").should("have.value", "date-new-old");
+    cy.contains("th", "Date created").should(
+      "have.attr",
+      "aria-sort",
+      "descending",
+    );
+
+    selectSort("name-az");
+    cy.get("#document-sort").select("");
+    cy.get("#document-sort").should("have.value", "date-new-old");
+    cy.contains("th", "Date created").should(
+      "have.attr",
+      "aria-sort",
+      "descending",
+    );
   });
 
   it("does not show case number sort options when viewing a single case", () => {
@@ -1140,6 +1189,7 @@ describe("sort by dropdown", () => {
 
   it("sorts by date created new to old", () => {
     cy.visit("/donor/1/documents?uid[]=7000-5678-5678");
+    selectSort("date-old-new");
     selectSort("date-new-old");
     cy.get("tbody tr [data-sort-type='date']").then(($cells) => {
       const dates = [...$cells].map((el) => el.textContent.trim());
