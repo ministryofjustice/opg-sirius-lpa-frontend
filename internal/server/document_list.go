@@ -4,7 +4,9 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/ministryofjustice/opg-go-common/template"
@@ -34,7 +36,9 @@ type documentPageData struct {
 	MultipleCasesSelected          bool
 	Person                         sirius.Person
 	SelectedCaseIds                string
+	SelectedCaseUids               []string
 	SelectedCases                  []sirius.Case
+	SortOrder                      string
 	Success                        bool
 	SuccessMessage                 string
 	XSRFToken                      string
@@ -94,6 +98,16 @@ func DocumentList(client DocumentListClient, tmpl template.Template) Handler {
 			return errors.New("donor not found")
 		}
 
+		multipleCasesSelected := len(pageVars.CaseUidsCollection) > 1 || (len(pageVars.CaseUidsCollection) == 0 && len(pageVars.CasesOnDonor) > 1)
+		sortOrder := ""
+		if !compareView {
+			sortOrder = validatedDocumentSort(r.FormValue("sort"), multipleCasesSelected)
+			if sortOrder == "" {
+				sortOrder = "date-new-old"
+			}
+			sortDocuments(pageVars.DocumentList.Documents, sortOrder)
+		}
+
 		successMessage := ""
 		isSuccess := r.URL.Query().Get("success") == "true" && r.FormValue("dismissNotification") != "true"
 
@@ -109,9 +123,11 @@ func DocumentList(client DocumentListClient, tmpl template.Template) Handler {
 			HasV1PersonsCasesGetPermission: pageVars.HasV1PersonsCasesGetPermission,
 			HasV1PersonsGetPermission:      pageVars.HasV1PersonsGetPermission,
 			IsPartial:                      ctx.IsPartial,
-			MultipleCasesSelected:          len(pageVars.CaseUidsCollection) > 1 || (len(pageVars.CaseUidsCollection) == 0 && len(pageVars.CasesOnDonor) > 1),
+			MultipleCasesSelected:          multipleCasesSelected,
 			Person:                         pageVars.Person,
+			SelectedCaseUids:               pageVars.CaseUidsCollection,
 			SelectedCases:                  pageVars.SelectedCases,
+			SortOrder:                      sortOrder,
 			Success:                        isSuccess,
 			SuccessMessage:                 successMessage,
 			XSRFToken:                      ctx.XSRFToken,
@@ -141,6 +157,120 @@ func DocumentList(client DocumentListClient, tmpl template.Template) Handler {
 
 		return tmpl(w, data)
 	}
+}
+
+func validatedDocumentSort(value string, multipleCasesSelected bool) string {
+	switch value {
+	case "date-new-old", "date-old-new", "direction-incoming", "direction-outgoing", "type-az", "type-za", "name-az", "name-za":
+		return value
+	case "case-low-high", "case-high-low":
+		if multipleCasesSelected {
+			return value
+		}
+	}
+
+	return ""
+}
+
+func sortDocuments(documents []sirius.Document, sortOrder string) {
+	if sortOrder == "" {
+		return
+	}
+
+	sort.Slice(documents, func(i, j int) bool {
+		a, b := documents[i], documents[j]
+		primary := compareDocumentSortValues(a, b, sortOrder)
+		if primary != 0 {
+			return primary < 0
+		}
+
+		if sortOrder != "date-new-old" && sortOrder != "date-old-new" {
+			if created := compareDocumentCreatedDates(b, a); created != 0 {
+				return created < 0
+			}
+		}
+
+		if a.UUID != b.UUID {
+			return a.UUID < b.UUID
+		}
+		return a.ID < b.ID
+	})
+}
+
+func compareDocumentSortValues(a, b sirius.Document, sortOrder string) int {
+	switch sortOrder {
+	case "date-new-old":
+		return compareDocumentCreatedDates(b, a)
+	case "date-old-new":
+		return compareDocumentCreatedDates(a, b)
+	case "direction-incoming":
+		return strings.Compare(strings.ToLower(a.Direction.Key()), strings.ToLower(b.Direction.Key()))
+	case "direction-outgoing":
+		return strings.Compare(strings.ToLower(b.Direction.Key()), strings.ToLower(a.Direction.Key()))
+	case "type-az", "type-za":
+		aType, bType := documentTypeSortValue(a), documentTypeSortValue(b)
+		if sortOrder == "type-za" {
+			aType, bType = bType, aType
+		}
+		return strings.Compare(aType, bType)
+	case "name-az", "name-za":
+		aName, bName := strings.ToLower(strings.TrimSpace(a.FriendlyDescription)), strings.ToLower(strings.TrimSpace(b.FriendlyDescription))
+		if sortOrder == "name-za" {
+			aName, bName = bName, aName
+		}
+		return strings.Compare(aName, bName)
+	case "case-low-high", "case-high-low":
+		aCase, bCase := documentCaseSortValue(a), documentCaseSortValue(b)
+		if sortOrder == "case-high-low" {
+			aCase, bCase = bCase, aCase
+		}
+		return strings.Compare(aCase, bCase)
+	default:
+		return 0
+	}
+}
+
+func documentTypeSortValue(document sirius.Document) string {
+	switch document.Direction.Key() {
+	case "Outgoing":
+		return strings.ToLower(strings.TrimSpace(document.SystemType))
+	case "Incoming":
+		return strings.ToLower(strings.TrimSpace(document.Type + subtypeSuffix(document.SubType)))
+	default:
+		if document.Type == "Correspondence" {
+			return strings.ToLower(strings.TrimSpace(document.SubType))
+		}
+		return ""
+	}
+}
+
+func subtypeSuffix(subtype string) string {
+	if subtype == "" {
+		return ""
+	}
+	return " - " + strings.ToUpper(strings.TrimSpace(subtype))
+}
+
+func documentCaseSortValue(document sirius.Document) string {
+	if len(document.CaseItems) == 0 {
+		return ""
+	}
+	return strings.ToLower(strings.ReplaceAll(strings.TrimSpace(document.CaseItems[0].UID), "-", ""))
+}
+
+func compareDocumentCreatedDates(a, b sirius.Document) int {
+	aDate, aErr := time.Parse("02/01/2006 15:04:05", a.CreatedDate)
+	bDate, bErr := time.Parse("02/01/2006 15:04:05", b.CreatedDate)
+	if aErr == nil && bErr == nil {
+		if aDate.Before(bDate) {
+			return -1
+		}
+		if aDate.After(bDate) {
+			return 1
+		}
+		return 0
+	}
+	return strings.Compare(a.CreatedDate, b.CreatedDate)
 }
 
 func successMessageFormatter(docFriendlyName string, docCreatedTime, layout string, format string) string {

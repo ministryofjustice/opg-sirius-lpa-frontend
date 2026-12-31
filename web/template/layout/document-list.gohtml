@@ -37,12 +37,24 @@
             {{ end }}
 
             {{ $multiCaseSelected := .MultipleCasesSelected }}
+            {{ $sortURL := prefix (printf "/donor/%d/documents" .DonorID) }}
+            {{ $nameSort := "name-az" }}
+            {{ if eq .SortOrder "name-az" }}{{ $nameSort = "name-za" }}{{ end }}
+            {{ $dateSort := "date-new-old" }}
+            {{ if eq .SortOrder "date-new-old" }}{{ $dateSort = "date-old-new" }}{{ end }}
+            {{ $typeSort := "type-az" }}
+            {{ if eq .SortOrder "type-az" }}{{ $typeSort = "type-za" }}{{ end }}
+            {{ $caseSort := "case-low-high" }}
+            {{ if eq .SortOrder "case-low-high" }}{{ $caseSort = "case-high-low" }}{{ end }}
 
             <form
                     class="form" id="document-list-form"
                     method="post" action="{{ prefix (printf "/donor/%d/documents" .DonorID) }}"
             >
                 <input type="hidden" name="xsrfToken" value="{{ .XSRFToken }}"/>
+                {{ range .SelectedCaseUids }}
+                    <input type="hidden" name="uid[]" value="{{ . }}">
+                {{ end }}
                 {{ if .Comparing }}
                     <input type="hidden" name="comparing" value="true">
                 {{ end }}
@@ -76,35 +88,106 @@
                         <label class="govuk-label govuk-!-display-inline govuk-!-margin-right-2" for="document-sort">
                             Sort by
                         </label>
-                        <select class="govuk-select" id="document-sort" data-document-sort data-document-sort-pane="{{ .Pane }}">
-                            <option value="">Select an option</option>
-                            <option value="date-new-old">Date created (New-Old)</option>
-                            <option value="date-old-new">Date created (Old-New)</option>
-                            <option value="direction-incoming">Direction (Incoming)</option>
-                            <option value="direction-outgoing">Direction (Outgoing)</option>
-                            <option value="type-az">Type (A-Z)</option>
-                            <option value="type-za">Type (Z-A)</option>
-                            <option value="name-az">Name (A-Z)</option>
-                            <option value="name-za">Name (Z-A)</option>
+                        <select class="govuk-select" id="document-sort"
+                                {{ if .Comparing }}
+                                    data-document-sort data-document-sort-pane="{{ .Pane }}"
+                                {{ else }}
+                                    name="sort"
+                                    hx-get="{{ prefix (printf "/donor/%d/documents" .DonorID) }}"
+                                    hx-trigger="change"
+                                    hx-target="#document-panel"
+                                    hx-swap="innerHTML"
+                                    hx-push-url="true"
+                                    hx-include="[name='uid[]']"
+                                {{ end }}>
+                            <option value="" {{ if eq .SortOrder "" }}selected{{ end }}>Select an option</option>
+                            <option value="date-new-old" {{ if eq .SortOrder "date-new-old" }}selected{{ end }}>Date created (New-Old)</option>
+                            <option value="date-old-new" {{ if eq .SortOrder "date-old-new" }}selected{{ end }}>Date created (Old-New)</option>
+                            <option value="direction-incoming" {{ if eq .SortOrder "direction-incoming" }}selected{{ end }}>Direction (Incoming)</option>
+                            <option value="direction-outgoing" {{ if eq .SortOrder "direction-outgoing" }}selected{{ end }}>Direction (Outgoing)</option>
+                            <option value="type-az" {{ if eq .SortOrder "type-az" }}selected{{ end }}>Type (A-Z)</option>
+                            <option value="type-za" {{ if eq .SortOrder "type-za" }}selected{{ end }}>Type (Z-A)</option>
+                            <option value="name-az" {{ if eq .SortOrder "name-az" }}selected{{ end }}>Name (A-Z)</option>
+                            <option value="name-za" {{ if eq .SortOrder "name-za" }}selected{{ end }}>Name (Z-A)</option>
                             {{ if $multiCaseSelected }}
-                                <option value="case-low-high">Case number (Low-High)</option>
-                                <option value="case-high-low">Case number (High-Low)</option>
+                                <option value="case-low-high" {{ if eq .SortOrder "case-low-high" }}selected{{ end }}>Case number (Low-High)</option>
+                                <option value="case-high-low" {{ if eq .SortOrder "case-high-low" }}selected{{ end }}>Case number (High-Low)</option>
                             {{ end }}
                         </select>
                     </div>
                 </div>
 
-                <table class="govuk-table" data-module="moj-sortable-table" data-document-sort-pane="{{ .Pane }}" aria-labelledby="document-list-title">
+                <table class="govuk-table" {{ if .Comparing }}data-module="moj-sortable-table" data-document-sort-pane="{{ .Pane }}"{{ end }} aria-labelledby="document-list-title">
 
                     <thead class="govuk-table__head">
                     <tr class="govuk-table__row">
                         <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">Select</span></th>
-                        <th scope="col" class="govuk-table__header" aria-sort="none">Name</th>
+                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "name-az" }}aria-sort="ascending"{{ else if eq .SortOrder "name-za" }}aria-sort="descending"{{ else }}aria-sort="none"{{ end }}>
+                            {{ if .Comparing }}
+                                Name
+                            {{ else }}
+                                <button type="submit" name="sort" value="{{ $nameSort }}" hx-get="{{ $sortURL }}" hx-include="[name='uid[]']" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Name
+                                    {{ if eq .SortOrder "name-az" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
+                                    {{ else if eq .SortOrder "name-za" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
+                                    {{ else }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z" fill="currentColor"/><path d="M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z" fill="currentColor"/></svg>
+                                    {{ end }}
+                                </button>
+                            {{ end }}
+                        </th>
                         {{ if $multiCaseSelected }}
-                            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" aria-sort="none">Case number</th>
+                            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "case-low-high" }}aria-sort="ascending"{{ else if eq .SortOrder "case-high-low" }}aria-sort="descending"{{ else }}aria-sort="none"{{ end }}>
+                                {{ if .Comparing }}
+                                    Case number
+                                {{ else }}
+                                    <button type="submit" name="sort" value="{{ $caseSort }}" hx-get="{{ $sortURL }}" hx-include="[name='uid[]']" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                        Case number
+                                        {{ if eq .SortOrder "case-low-high" }}
+                                            <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
+                                        {{ else if eq .SortOrder "case-high-low" }}
+                                            <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
+                                        {{ else }}
+                                            <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z" fill="currentColor"/><path d="M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z" fill="currentColor"/></svg>
+                                        {{ end }}
+                                    </button>
+                                {{ end }}
+                            </th>
                         {{ end }}
-                        <th scope="col" class="govuk-table__header app-table__header--date" aria-sort="ascending">Date created</th>
-                        <th scope="col" class="govuk-table__header" aria-sort="none">Type</th>
+                        <th scope="col" class="govuk-table__header app-table__header--date" {{ if .Comparing }}aria-sort="ascending"{{ else if eq .SortOrder "date-new-old" }}aria-sort="descending"{{ else if eq .SortOrder "date-old-new" }}aria-sort="ascending"{{ else }}aria-sort="none"{{ end }}>
+                            {{ if .Comparing }}
+                                Date created
+                            {{ else }}
+                                <button type="submit" name="sort" value="{{ $dateSort }}" hx-get="{{ $sortURL }}" hx-include="[name='uid[]']" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Date created
+                                    {{ if eq .SortOrder "date-new-old" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
+                                    {{ else if eq .SortOrder "date-old-new" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
+                                    {{ else }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z" fill="currentColor"/><path d="M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z" fill="currentColor"/></svg>
+                                    {{ end }}
+                                </button>
+                            {{ end }}
+                        </th>
+                        <th scope="col" class="govuk-table__header" {{ if .Comparing }}aria-sort="none"{{ else if eq .SortOrder "type-az" }}aria-sort="ascending"{{ else if eq .SortOrder "type-za" }}aria-sort="descending"{{ else }}aria-sort="none"{{ end }}>
+                            {{ if .Comparing }}
+                                Type
+                            {{ else }}
+                                <button type="submit" name="sort" value="{{ $typeSort }}" hx-get="{{ $sortURL }}" hx-include="[name='uid[]']" hx-target="#document-panel" hx-swap="innerHTML" hx-push-url="true">
+                                    Type
+                                    {{ if eq .SortOrder "type-az" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z" fill="currentColor"/></svg>
+                                    {{ else if eq .SortOrder "type-za" }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z" fill="currentColor"/></svg>
+                                    {{ else }}
+                                        <svg width="22" height="22" focusable="false" aria-hidden="true" role="img" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z" fill="currentColor"/><path d="M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z" fill="currentColor"/></svg>
+                                    {{ end }}
+                                </button>
+                            {{ end }}
+                        </th>
                     </tr>
                     </thead>
 
